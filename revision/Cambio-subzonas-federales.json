@@ -1,0 +1,783 @@
+{
+  "previous_version": "7304e4a2-b382-447f-8a61-e7cd51825546",
+  "field": "SUBZONA",
+  "condition": "ADMIN Federal y SUBZONA normalizada Sin asignar",
+  "new_value": "Zona de Amortiguamiento",
+  "changed": 104,
+  "jalisco_changed": 97,
+  "areas": [
+    "C.A.D.N.R. 043 Estado de Nayarit",
+    "Chamela-Cuixmala",
+    "El Astillero",
+    "El Fresnito",
+    "El Jorullo",
+    "El Mexicano",
+    "Estero El Chorro",
+    "Estero La Manzanilla",
+    "Estero Majahuas",
+    "Islas de la Bahía de Chamela",
+    "La Ocotera",
+    "Lago de Chapala",
+    "Laguna Barra de Navidad",
+    "Laguna Chalacatepec",
+    "Laguna Xola-Paraman",
+    "Laguna de Atotonilco",
+    "Laguna de Sayula",
+    "Laguna de Zapotlan",
+    "Majada del Catrín",
+    "Peñas Blancas",
+    "Playa Cuitzmala",
+    "Playa El Tecuán",
+    "Playa Teopa",
+    "Playa de Mismaloya",
+    "Potrero El Muerto",
+    "Presa La Vega",
+    "Rancho Don Andrés",
+    "Región de la Presa El Zapotillo",
+    "Reserva Natural Zafiro",
+    "Reserva Privada Bosque Antiguo, A.C.",
+    "Reserva de la Biosfera Chamela-Cuixmala",
+    "Sierra de Vallejo-Río Ameca",
+    "Sistema Lagunar Estuarino Agua Dulce - El Ermitaño",
+    "Tabernillas",
+    "Volcán Nevado de Colima",
+    "Zona de Conservación Arroyo Texas",
+    "Zona de Conservación Cañada Larga"
+  ],
+  "records": [
+    {
+      "fid": 153,
+      "NOM_ANP": "Islas de la Bahía de Chamela",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 154,
+      "NOM_ANP": "Islas de la Bahía de Chamela",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 156,
+      "NOM_ANP": "El Fresnito",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 157,
+      "NOM_ANP": "El Jorullo",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 158,
+      "NOM_ANP": "El Jorullo",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 159,
+      "NOM_ANP": "El Mexicano",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 160,
+      "NOM_ANP": "El Astillero",
+      "ENTIDAD": "Colima",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 161,
+      "NOM_ANP": "El Astillero",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 162,
+      "NOM_ANP": "Estero El Chorro",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 163,
+      "NOM_ANP": "Estero La Manzanilla",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 164,
+      "NOM_ANP": "Estero Majahuas",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 167,
+      "NOM_ANP": "La Ocotera",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 168,
+      "NOM_ANP": "Lago de Chapala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 169,
+      "NOM_ANP": "Lago de Chapala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 170,
+      "NOM_ANP": "Lago de Chapala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 171,
+      "NOM_ANP": "Lago de Chapala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 172,
+      "NOM_ANP": "Lago de Chapala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 173,
+      "NOM_ANP": "Lago de Chapala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 174,
+      "NOM_ANP": "Lago de Chapala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 175,
+      "NOM_ANP": "Lago de Chapala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 176,
+      "NOM_ANP": "Laguna Barra de Navidad",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 177,
+      "NOM_ANP": "Laguna Chalacatepec",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 178,
+      "NOM_ANP": "Laguna Chalacatepec",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 179,
+      "NOM_ANP": "Laguna de Atotonilco",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 180,
+      "NOM_ANP": "Laguna de Sayula",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 181,
+      "NOM_ANP": "Laguna de Sayula",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 182,
+      "NOM_ANP": "Laguna de Sayula",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 183,
+      "NOM_ANP": "Laguna de Sayula",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 184,
+      "NOM_ANP": "Laguna de Sayula",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 185,
+      "NOM_ANP": "Laguna de Sayula",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 186,
+      "NOM_ANP": "Laguna de Zapotlan",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 187,
+      "NOM_ANP": "Laguna de Zapotlan",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 188,
+      "NOM_ANP": "Laguna Xola-Paraman",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 189,
+      "NOM_ANP": "Majada del Catrín",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 198,
+      "NOM_ANP": "Peñas Blancas",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 199,
+      "NOM_ANP": "Playa de Mismaloya",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 200,
+      "NOM_ANP": "Playa de Mismaloya",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 201,
+      "NOM_ANP": "Playa de Mismaloya",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 202,
+      "NOM_ANP": "Playa Cuitzmala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 203,
+      "NOM_ANP": "Playa Cuitzmala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 204,
+      "NOM_ANP": "Playa El Tecuán",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 205,
+      "NOM_ANP": "Playa Teopa",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 206,
+      "NOM_ANP": "Playa Teopa",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 207,
+      "NOM_ANP": "Potrero El Muerto",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 208,
+      "NOM_ANP": "Región de la Presa El Zapotillo",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 209,
+      "NOM_ANP": "Región de la Presa El Zapotillo",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 210,
+      "NOM_ANP": "Región de la Presa El Zapotillo",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 211,
+      "NOM_ANP": "Región de la Presa El Zapotillo",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 212,
+      "NOM_ANP": "Región de la Presa El Zapotillo",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 213,
+      "NOM_ANP": "Presa La Vega",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 214,
+      "NOM_ANP": "Presa La Vega",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 215,
+      "NOM_ANP": "Rancho Don Andrés",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 216,
+      "NOM_ANP": "Reserva de la Biosfera Chamela-Cuixmala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 217,
+      "NOM_ANP": "Reserva Natural Zafiro",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 218,
+      "NOM_ANP": "Reserva Privada Bosque Antiguo, A.C.",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 219,
+      "NOM_ANP": "Tabernillas",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 220,
+      "NOM_ANP": "Zona de Conservación Arroyo Texas",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 221,
+      "NOM_ANP": "Zona de Conservación Cañada Larga",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 229,
+      "NOM_ANP": "Volcán Nevado de Colima",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 230,
+      "NOM_ANP": "Volcán Nevado de Colima",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 231,
+      "NOM_ANP": "Volcán Nevado de Colima",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 232,
+      "NOM_ANP": "Volcán Nevado de Colima",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 233,
+      "NOM_ANP": "Volcán Nevado de Colima",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 234,
+      "NOM_ANP": "Volcán Nevado de Colima",
+      "ENTIDAD": "Colima",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 235,
+      "NOM_ANP": "Sistema Lagunar Estuarino Agua Dulce - El Ermitaño",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 236,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 237,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 238,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 239,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 240,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 241,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 242,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 243,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 244,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 245,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 246,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 247,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 248,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 249,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 250,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 251,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 252,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 253,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 254,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 255,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 256,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 257,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 258,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 259,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 260,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 261,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 262,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 263,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Nayarit",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 264,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Zacatecas",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 265,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Aguascalientes",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 266,
+      "NOM_ANP": "C.A.D.N.R. 043 Estado de Nayarit",
+      "ENTIDAD": "Durango",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 270,
+      "NOM_ANP": "Chamela-Cuixmala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 271,
+      "NOM_ANP": "Sierra de Vallejo-Río Ameca",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 272,
+      "NOM_ANP": "Sierra de Vallejo-Río Ameca",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 273,
+      "NOM_ANP": "Sierra de Vallejo-Río Ameca",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 274,
+      "NOM_ANP": "Sierra de Vallejo-Río Ameca",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 275,
+      "NOM_ANP": "Sierra de Vallejo-Río Ameca",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 276,
+      "NOM_ANP": "Chamela-Cuixmala",
+      "ENTIDAD": "Jalisco",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    },
+    {
+      "fid": 277,
+      "NOM_ANP": "Sierra de Vallejo-Río Ameca",
+      "ENTIDAD": "Nayarit",
+      "ADMIN": "Federal",
+      "SUBZONA": "N/A"
+    }
+  ],
+  "sha256": "9edd1660ab52f0f6b45defdce516916064d36a4d96c476f5ce1348795e869487",
+  "active_version": "bbee4789-aeb9-4aab-a066-648a08b4d18f",
+  "geometry_unchanged": true,
+  "other_attributes_unchanged": true,
+  "statistics_unchanged": true,
+  "documents_preserved": 149
+}

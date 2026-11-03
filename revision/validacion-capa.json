@@ -1,0 +1,175 @@
+{
+  "requires_review": true,
+  "issues": [
+    {
+      "code": "outside_jalisco",
+      "severity": "review",
+      "message": "La capa contiene registros de otras entidades. Definir el ámbito antes de comparar totales con Jalisco.",
+      "details": [
+        {
+          "fid": 160,
+          "entidad": "Colima",
+          "nombre": "El Astillero"
+        },
+        {
+          "fid": 234,
+          "entidad": "Colima",
+          "nombre": "Volcán Nevado de Colima"
+        },
+        {
+          "fid": 263,
+          "entidad": "Nayarit",
+          "nombre": "C.A.D.N.R. 043 Estado de Nayarit"
+        },
+        {
+          "fid": 264,
+          "entidad": "Zacatecas",
+          "nombre": "C.A.D.N.R. 043 Estado de Nayarit"
+        },
+        {
+          "fid": 265,
+          "entidad": "Aguascalientes",
+          "nombre": "C.A.D.N.R. 043 Estado de Nayarit"
+        },
+        {
+          "fid": 266,
+          "entidad": "Durango",
+          "nombre": "C.A.D.N.R. 043 Estado de Nayarit"
+        },
+        {
+          "fid": 277,
+          "entidad": "Nayarit",
+          "nombre": "Sierra de Vallejo-Río Ameca"
+        },
+        {
+          "fid": 433,
+          "entidad": "Colima",
+          "nombre": "Sierra de Manantlán"
+        }
+      ]
+    },
+    {
+      "code": "state_code_mismatch",
+      "severity": "review",
+      "message": "ENTIDAD y CVE_ENT no coinciden; los códigos originales no se corrigieron automáticamente.",
+      "details": [
+        {
+          "fid": 263,
+          "entidad": "Nayarit",
+          "CVE_ENT": "14",
+          "expected_code": "18"
+        },
+        {
+          "fid": 264,
+          "entidad": "Zacatecas",
+          "CVE_ENT": "14",
+          "expected_code": "32"
+        }
+      ]
+    },
+    {
+      "code": "duplicate_geometry",
+      "severity": "review",
+      "message": "Hay geometrías idénticas con atributos posiblemente diferentes; no se eliminaron registros.",
+      "details": [
+        [
+          {
+            "fid": 32,
+            "nombre": "Área Municipal de Protección Hidrológica Bosque Los Colomos",
+            "admin": "Estatal",
+            "zona": "Zona de Amortiguamiento",
+            "subzona": "Zona de restauracion"
+          },
+          {
+            "fid": 33,
+            "nombre": "Área Municipal de Protección Hidrológica Bosque Los Colomos",
+            "admin": "Estatal",
+            "zona": "Zona de Amortiguamiento",
+            "subzona": "Zona de uso publico"
+          }
+        ],
+        [
+          {
+            "fid": 149,
+            "nombre": "Área Municipal de Protección Hidrológica Bosque Los Colomos",
+            "admin": "Estatal",
+            "zona": "Sin asignar",
+            "subzona": "Sin asignar"
+          },
+          {
+            "fid": 452,
+            "nombre": "Área Municipal de Protección Hidrológica Bosque Los Colomos",
+            "admin": "Municipal",
+            "zona": "Sin asignar",
+            "subzona": "Sin asignar"
+          }
+        ]
+      ]
+    },
+    {
+      "code": "mixed_admin",
+      "severity": "review",
+      "message": "Un mismo nombre tiene más de un nivel administrativo; revisar criterio de clasificación.",
+      "details": [
+        {
+          "nombre": "Área Municipal de Protección Hidrológica Bosque Los Colomos",
+          "niveles": [
+            "Estatal",
+            "Municipal"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "area_difference",
+      "severity": "review",
+      "message": "Diferencias superiores a 0.1% entre SUPERFICIE y geometría UTM13.",
+      "details": [
+        {
+          "fid": 207,
+          "source_ha": 153.9173660594981,
+          "geometry_ha_utm13": 154.1496114483614,
+          "difference_ha": -0.23224538886330492
+        },
+        {
+          "fid": 456,
+          "source_ha": 0.43,
+          "geometry_ha_utm13": 0.42627106541428983,
+          "difference_ha": 0.003728934585710164
+        }
+      ]
+    },
+    {
+      "code": "normalized_no_data",
+      "severity": "info",
+      "message": "Valores N/A, NA y N/ se normalizaron a Sin asignar en atributos categóricos.",
+      "details": {
+        "JIMA": 111,
+        "ZONA": 188,
+        "SUBZONA": 188,
+        "REGION": 9,
+        "MUNICIPIO": 5
+      }
+    }
+  ],
+  "warnings": [
+    "La capa contiene registros de otras entidades. Definir el ámbito antes de comparar totales con Jalisco.",
+    "ENTIDAD y CVE_ENT no coinciden; los códigos originales no se corrigieron automáticamente.",
+    "Hay geometrías idénticas con atributos posiblemente diferentes; no se eliminaron registros.",
+    "Un mismo nombre tiene más de un nivel administrativo; revisar criterio de clasificación.",
+    "Diferencias superiores a 0.1% entre SUPERFICIE y geometría UTM13.",
+    "Valores N/A, NA y N/ se normalizaron a Sin asignar en atributos categóricos."
+  ],
+  "source_sha256": "13a24b0ba52e02fd2d2e8892931a67ac9d58b9bcaedd46729cf847ea32fab748",
+  "source_filename": "ANP_Jalisco_1407_1_4_8_1.gpkg",
+  "layer": "ANP_Jalisco_1407_1_4_8_1",
+  "source_crs": "EPSG:32613",
+  "last_change": "2026-10-05T18:14:45.362Z",
+  "feature_count": 473,
+  "display_simplification_m": 20,
+  "public_excluded_fields": [
+    "layer",
+    "path"
+  ],
+  "grouping": "Nombre de área; fid identifica registro y no área estable."
+}

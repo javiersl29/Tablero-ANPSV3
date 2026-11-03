@@ -1,0 +1,695 @@
+{
+  "version": "bbee4789-aeb9-4aab-a066-648a08b4d18f",
+  "source_sha256": "9edd1660ab52f0f6b45defdce516916064d36a4d96c476f5ce1348795e869487",
+  "areas": 68,
+  "source_records": 465,
+  "documents": 149,
+  "polygon_parts_preserved": 233,
+  "holes_preserved": 655,
+  "omitted_strokes": 634,
+  "areas_with_suppressed_strokes": 16,
+  "fill_changed_m2": 0.0,
+  "outline_tolerance_m": 0.05,
+  "rows": [
+    {
+      "id": "10466848-e725-5042-afca-19a9ae661d13",
+      "name": "Agua Fría",
+      "parts_preserved": 1,
+      "holes_preserved": 4,
+      "subdecimetre_hole_strokes_suppressed": 1,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 3619.9360914301083,
+      "outline_length_after_m": 3583.8626274696794
+    },
+    {
+      "id": "0c4e81b7-d4a0-53c8-9a4e-b7ba17999fa2",
+      "name": "Área Municipal de Protección Hidrológica Bosque Los Colomos",
+      "parts_preserved": 1,
+      "holes_preserved": 17,
+      "subdecimetre_hole_strokes_suppressed": 17,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 23616.726785947587,
+      "outline_length_after_m": 23119.746190282218
+    },
+    {
+      "id": "e61f20bc-d51b-56e1-b68d-f37fee922fee",
+      "name": "Barrancas de los Ríos Santiago y Verde",
+      "parts_preserved": 4,
+      "holes_preserved": 49,
+      "subdecimetre_hole_strokes_suppressed": 48,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 478569.181569408,
+      "outline_length_after_m": 473868.2617228603
+    },
+    {
+      "id": "c4205ac9-79c9-52f8-9ed6-e4fcccf8fb32",
+      "name": "Bosque de Arce",
+      "parts_preserved": 1,
+      "holes_preserved": 166,
+      "subdecimetre_hole_strokes_suppressed": 166,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 7844.185842006418,
+      "outline_length_after_m": 5236.911690637145
+    },
+    {
+      "id": "f268dacd-f03b-5190-8264-7a97d0f2e30f",
+      "name": "Bosque Mesófilo Nevado de Colima",
+      "parts_preserved": 4,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 98885.88079873154,
+      "outline_length_after_m": 98885.00833419795
+    },
+    {
+      "id": "bf105c4a-5a73-5485-ac42-dfb14a93315e",
+      "name": "Cerro El Tajo",
+      "parts_preserved": 1,
+      "holes_preserved": 173,
+      "subdecimetre_hole_strokes_suppressed": 173,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 36012.717550135625,
+      "outline_length_after_m": 18658.604966114606
+    },
+    {
+      "id": "c9ddcb63-a021-5a05-97b1-44e6484f0e05",
+      "name": "Cerro Viejo - Chupinaya - Los Sabinos",
+      "parts_preserved": 1,
+      "holes_preserved": 50,
+      "subdecimetre_hole_strokes_suppressed": 50,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 175554.9908180345,
+      "outline_length_after_m": 161941.56690228137
+    },
+    {
+      "id": "3cd92020-c418-5cf0-b379-7421f8b3f633",
+      "name": "El Bajío",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 20906.452005879175,
+      "outline_length_after_m": 20777.55074240196
+    },
+    {
+      "id": "ea564ff8-904c-54b2-90fc-4c02f434e43f",
+      "name": "El Limón",
+      "parts_preserved": 6,
+      "holes_preserved": 4,
+      "subdecimetre_hole_strokes_suppressed": 1,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 59743.78703485792,
+      "outline_length_after_m": 59618.725695797824
+    },
+    {
+      "id": "ef340712-06a6-5b96-b3c1-000d259dab34",
+      "name": "Estero El Salado",
+      "parts_preserved": 1,
+      "holes_preserved": 4,
+      "subdecimetre_hole_strokes_suppressed": 4,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 8713.192099217196,
+      "outline_length_after_m": 7637.769047315132
+    },
+    {
+      "id": "b6687146-9dcf-5a30-8ccf-227f463011dd",
+      "name": "La Bolsa",
+      "parts_preserved": 1,
+      "holes_preserved": 59,
+      "subdecimetre_hole_strokes_suppressed": 59,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 8739.966407080965,
+      "outline_length_after_m": 4879.034522187364
+    },
+    {
+      "id": "fafc9c06-1f84-586e-b148-dc1a9eab4015",
+      "name": "Bosque El Centinela y Cañadas de San Isidro",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 16404.25697332665,
+      "outline_length_after_m": 16403.604495986747
+    },
+    {
+      "id": "5a301715-7ae9-5a2e-aff1-49c40a9c258a",
+      "name": "Área Municipal de Protección Hidrológica Arroyo La Campana-Colomos III",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 3328.379752476778,
+      "outline_length_after_m": 3328.206690110418
+    },
+    {
+      "id": "357c15e1-75dc-54b9-9a80-e48da0fc45c5",
+      "name": "Área Municipal de Protección Hidrológica Barranca del Río Santiago",
+      "parts_preserved": 2,
+      "holes_preserved": 1,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 126580.87499971056,
+      "outline_length_after_m": 126580.25313963689
+    },
+    {
+      "id": "858266b1-3c7b-5a13-91f6-644d126958cb",
+      "name": "Islas de la Bahía de Chamela",
+      "parts_preserved": 17,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 24082.423811598714,
+      "outline_length_after_m": 24080.138167687568
+    },
+    {
+      "id": "c0014a90-2269-5bcf-845b-bcb1add6d491",
+      "name": "Área Municipal de Protección Hidrológica Bosque El Nixticuil, San Esteban, El Diente",
+      "parts_preserved": 2,
+      "holes_preserved": 3,
+      "subdecimetre_hole_strokes_suppressed": 1,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 64943.0951514895,
+      "outline_length_after_m": 64938.50882288302
+    },
+    {
+      "id": "2e82f8ae-a786-5eaa-8206-3641126fedb4",
+      "name": "El Fresnito",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 4055.5409872285754,
+      "outline_length_after_m": 4055.5352385272527
+    },
+    {
+      "id": "93a4efd0-f701-538c-87f2-038f759fe8e3",
+      "name": "El Jorullo",
+      "parts_preserved": 5,
+      "holes_preserved": 2,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 119512.75337548049,
+      "outline_length_after_m": 119511.80845130915
+    },
+    {
+      "id": "c7091c4c-2ee1-528e-8dc6-47cba2bbbbaf",
+      "name": "El Mexicano",
+      "parts_preserved": 2,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 9651.15422448524,
+      "outline_length_after_m": 9651.064333960781
+    },
+    {
+      "id": "9b2a19f4-12b5-53c1-b1c3-a711c132d088",
+      "name": "El Astillero",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 1780.4989256970723,
+      "outline_length_after_m": 1780.4882091558234
+    },
+    {
+      "id": "9c0a1bfe-da4d-5cef-b4a6-9ecb5f3fb56a",
+      "name": "Estero El Chorro",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 15790.193146616237,
+      "outline_length_after_m": 15788.71324716979
+    },
+    {
+      "id": "f0cda29c-c563-5ced-ac3a-d1e80fb1d4d0",
+      "name": "Estero La Manzanilla",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 20135.730641833237,
+      "outline_length_after_m": 20134.256394039334
+    },
+    {
+      "id": "32e9e6cb-e6d1-545c-b24d-f7af23ab3c14",
+      "name": "Estero Majahuas",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 47532.19410678579,
+      "outline_length_after_m": 47528.85131706325
+    },
+    {
+      "id": "d974f9c3-9d4a-5054-abfd-e14424828937",
+      "name": "Formaciones Naturales de Interés Municipal Piedras Bola",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 6545.08537454969,
+      "outline_length_after_m": 6545.039415497513
+    },
+    {
+      "id": "381463b1-e4a1-59ae-82bd-89f9091b9e54",
+      "name": "La Ocotera",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 2148.128062403169,
+      "outline_length_after_m": 2148.079850175865
+    },
+    {
+      "id": "60541d5f-43dd-5196-a466-d07588fc810b",
+      "name": "Lago de Chapala",
+      "parts_preserved": 1,
+      "holes_preserved": 1,
+      "subdecimetre_hole_strokes_suppressed": 1,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 236633.17606986067,
+      "outline_length_after_m": 236616.56355922934
+    },
+    {
+      "id": "c5323a0d-84ae-5dbb-93e6-fa5b13fef407",
+      "name": "Laguna Barra de Navidad",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 32595.151962815133,
+      "outline_length_after_m": 32592.553748939157
+    },
+    {
+      "id": "e950cfce-b756-5ce4-8abe-fca0b22f8a02",
+      "name": "Laguna Chalacatepec",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 40416.18806741829,
+      "outline_length_after_m": 40412.46586930266
+    },
+    {
+      "id": "000a2f71-4bc0-566c-87eb-d3267d780d01",
+      "name": "Laguna de Atotonilco",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 28175.687671697244,
+      "outline_length_after_m": 28175.62044496231
+    },
+    {
+      "id": "45d45cbb-b7f3-50a4-8ddf-c7a029a6973e",
+      "name": "Laguna de Sayula",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 102647.87179290003,
+      "outline_length_after_m": 102647.22861566693
+    },
+    {
+      "id": "cf3cdf30-423b-51d6-aee0-1be80f01e34c",
+      "name": "Laguna de Zapotlan",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 15355.939193944905,
+      "outline_length_after_m": 15355.932209092009
+    },
+    {
+      "id": "3baaecba-0984-5945-9b0a-93da27e7bcaa",
+      "name": "Laguna Xola-Paraman",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 35618.23329143633,
+      "outline_length_after_m": 35616.987727410036
+    },
+    {
+      "id": "0f5804e8-488c-53e9-a6ac-8aaa30fd3eb1",
+      "name": "Majada del Catrín",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 1473.4420586754968,
+      "outline_length_after_m": 1473.4359456768043
+    },
+    {
+      "id": "fc0e5cd4-a5aa-5eb0-b477-7103d64a33e7",
+      "name": "Paisaje Biocultural Sierra Occidental",
+      "parts_preserved": 2,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 389796.1191331345,
+      "outline_length_after_m": 389789.45483174437
+    },
+    {
+      "id": "895b56da-99a2-588b-8b84-6aa4d7084d3c",
+      "name": "Zona de Preservación Ecológica de Centro de Población Parque Agua Azul",
+      "parts_preserved": 2,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 2357.149707343022,
+      "outline_length_after_m": 2357.074546366594
+    },
+    {
+      "id": "5c374060-2504-5997-b11b-2a2aa1a8f9b7",
+      "name": "Peñas Blancas",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 3132.9413502706057,
+      "outline_length_after_m": 3132.911403302379
+    },
+    {
+      "id": "5057bb89-2d65-57f2-99ba-032f3ac99e1b",
+      "name": "Playa de Mismaloya",
+      "parts_preserved": 49,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 34544.94844674323,
+      "outline_length_after_m": 34544.07167752811
+    },
+    {
+      "id": "86f06634-dd9d-5989-b889-b833894b557c",
+      "name": "Playa Cuitzmala",
+      "parts_preserved": 19,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 4707.483325084923,
+      "outline_length_after_m": 4687.895918910332
+    },
+    {
+      "id": "bd5d1ad5-2318-51fd-8503-9790eb49940c",
+      "name": "Playa El Tecuán",
+      "parts_preserved": 7,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 3360.781447060387,
+      "outline_length_after_m": 3360.6341734125335
+    },
+    {
+      "id": "a944b947-dac5-53ed-b336-11b49f399867",
+      "name": "Playa Teopa",
+      "parts_preserved": 11,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 7742.925754814427,
+      "outline_length_after_m": 7742.723770083674
+    },
+    {
+      "id": "9a2d3b14-b0e4-544f-862a-f4bd85f2e09b",
+      "name": "Potrero El Muerto",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 5604.55761192422,
+      "outline_length_after_m": 5604.4864407539
+    },
+    {
+      "id": "c0e7b733-6f2f-576d-b525-bce28a150a06",
+      "name": "Región de la Presa El Zapotillo",
+      "parts_preserved": 4,
+      "holes_preserved": 5,
+      "subdecimetre_hole_strokes_suppressed": 4,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 139287.3018664373,
+      "outline_length_after_m": 131850.9093262226
+    },
+    {
+      "id": "f96ab0e1-636b-5b7f-bafc-f7b68d204422",
+      "name": "Presa La Vega",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 32299.456850749666,
+      "outline_length_after_m": 32298.429013849203
+    },
+    {
+      "id": "99fc33f3-6cf9-58c2-a296-a3692c47dd95",
+      "name": "Rancho Don Andrés",
+      "parts_preserved": 25,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 35389.61784378422,
+      "outline_length_after_m": 35388.771106367
+    },
+    {
+      "id": "1f7cd4b7-05f4-5886-89b4-d8981961847b",
+      "name": "Reserva de la Biosfera Chamela-Cuixmala",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 73340.82973888013,
+      "outline_length_after_m": 73340.28205474821
+    },
+    {
+      "id": "dd26e883-0ff1-5296-874e-eb330199e948",
+      "name": "Reserva Natural Zafiro",
+      "parts_preserved": 3,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 19006.34814034841,
+      "outline_length_after_m": 19005.939977759605
+    },
+    {
+      "id": "6451010b-57e8-5033-8132-195b9ffa5a15",
+      "name": "Reserva Privada Bosque Antiguo, A.C.",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 9502.827748442052,
+      "outline_length_after_m": 9502.736173327512
+    },
+    {
+      "id": "160a79e9-3194-553b-82d9-2ee068ebfd4c",
+      "name": "Tabernillas",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 2667.011649264521,
+      "outline_length_after_m": 2667.0012966316604
+    },
+    {
+      "id": "35c69794-6ae7-5347-8fa7-4f92ad57511d",
+      "name": "Zona de Conservación Arroyo Texas",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 3142.835998347383,
+      "outline_length_after_m": 3142.8254040756265
+    },
+    {
+      "id": "7fcee68c-d9e4-584d-bf5d-f010c980e15a",
+      "name": "Zona de Conservación Cañada Larga",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 6452.02311671293,
+      "outline_length_after_m": 6452.016140732147
+    },
+    {
+      "id": "278eed10-e779-5180-9fd4-76d85690673d",
+      "name": "Zona de Conservación Ecologica Estero el Salado",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 7664.06572663295,
+      "outline_length_after_m": 7663.8652560116525
+    },
+    {
+      "id": "7892d31f-8868-5d20-9520-992dc254fa84",
+      "name": "Zona de Recuperación Ambiental predio \"El Chochocate\"",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 693.9685779663686,
+      "outline_length_after_m": 693.9624463860664
+    },
+    {
+      "id": "14325e3f-001f-5d91-8486-4461aa540e45",
+      "name": "Zona de Preservación Ecológica de Centro de Población Parque González Gallo",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 1686.7252299890754,
+      "outline_length_after_m": 1686.624348867737
+    },
+    {
+      "id": "758d7b60-46e2-547a-9408-c09386d494d7",
+      "name": "Paisaje Biocultural Sierra Volcánica",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 302173.4188069631,
+      "outline_length_after_m": 302170.39647629793
+    },
+    {
+      "id": "aed6e72b-468a-5e28-8652-02059d82e7b7",
+      "name": "Volcán Nevado de Colima",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 76401.42233244894,
+      "outline_length_after_m": 76397.38239628801
+    },
+    {
+      "id": "782e59d8-1485-5599-b01b-2c60ef2f057f",
+      "name": "Sistema Lagunar Estuarino Agua Dulce - El Ermitaño",
+      "parts_preserved": 2,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 60610.617583515035,
+      "outline_length_after_m": 60605.39020936415
+    },
+    {
+      "id": "de8cee2b-bbd8-5832-ac94-bed7c5fe2585",
+      "name": "C.A.D.N.R. 043 Estado de Nayarit",
+      "parts_preserved": 11,
+      "holes_preserved": 2,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 1338209.729429443,
+      "outline_length_after_m": 1338208.1478450773
+    },
+    {
+      "id": "37b09d27-cfce-5888-9f18-96c95f620510",
+      "name": "Sierra de Quila",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 104943.2761680565,
+      "outline_length_after_m": 104939.3599399502
+    },
+    {
+      "id": "04d98dbb-ca3b-5e74-b89f-27bdb39f68ad",
+      "name": "Chamela-Cuixmala",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 73341.98684115951,
+      "outline_length_after_m": 73341.43904981925
+    },
+    {
+      "id": "a6a29d18-9070-5a4b-8c30-919d96fc8b35",
+      "name": "Sierra de Vallejo-Río Ameca",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 288129.23569701967,
+      "outline_length_after_m": 288125.7020587881
+    },
+    {
+      "id": "9fb5d599-5b30-5f6c-9958-54d484c62cf7",
+      "name": "Sierra Cóndiro - Canales y Cerro San Miguel Chiquihuitillo",
+      "parts_preserved": 4,
+      "holes_preserved": 82,
+      "subdecimetre_hole_strokes_suppressed": 78,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 186390.03880058735,
+      "outline_length_after_m": 181758.87201253665
+    },
+    {
+      "id": "45f3d5e8-db99-591b-9f0f-bc23c06f142e",
+      "name": "Sierra El Cuale",
+      "parts_preserved": 2,
+      "holes_preserved": 2,
+      "subdecimetre_hole_strokes_suppressed": 2,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 215159.5968183764,
+      "outline_length_after_m": 205203.3481688548
+    },
+    {
+      "id": "a03a2ac9-37c6-5cd9-a7b9-b3a795cbd835",
+      "name": "Sierra del Águila",
+      "parts_preserved": 2,
+      "holes_preserved": 2,
+      "subdecimetre_hole_strokes_suppressed": 1,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 96469.81589119277,
+      "outline_length_after_m": 94654.04909602922
+    },
+    {
+      "id": "128b7d52-00cb-5e01-8073-d0f026b66f81",
+      "name": "La Primavera",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 101029.38780939467,
+      "outline_length_after_m": 101028.37724526573
+    },
+    {
+      "id": "1e340807-4c57-5fcc-a35a-d5ef12f862b0",
+      "name": "Sierra de Manantlán",
+      "parts_preserved": 1,
+      "holes_preserved": 28,
+      "subdecimetre_hole_strokes_suppressed": 28,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 394550.69323844917,
+      "outline_length_after_m": 221537.66498586108
+    },
+    {
+      "id": "4699a927-aa2f-5b82-a69f-f499a61239ff",
+      "name": "Vallarta Botanical Garden",
+      "parts_preserved": 3,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 5393.254954062325,
+      "outline_length_after_m": 5392.961248389955
+    },
+    {
+      "id": "47b84858-1d5d-5660-9506-9bb7d87dd58e",
+      "name": "Ejido San Miguel",
+      "parts_preserved": 1,
+      "holes_preserved": 1,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 14257.773736164425,
+      "outline_length_after_m": 14257.398145153307
+    },
+    {
+      "id": "c3dbdc1b-2a66-554e-839e-c295ae0adeb6",
+      "name": "Área Estatal de Protección Hidrológica Sierra de Cacoma",
+      "parts_preserved": 1,
+      "holes_preserved": 0,
+      "subdecimetre_hole_strokes_suppressed": 0,
+      "fill_changed_m2": 0.0,
+      "outline_length_before_m": 232235.91926958272,
+      "outline_length_after_m": 232233.21463116226
+    }
+  ]
+}

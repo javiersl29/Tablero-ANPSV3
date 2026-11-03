@@ -14,3 +14,17 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+instance/
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+.env
+
+# Matriz privada de carpetas y correspondencias del Excel
+revision/carpetas-excel-pendientes.json
+revision/correspondencias-documentales.json
+
+# Capturas de la vista administrativa con fuentes institucionales
+revision/repositorio-drive.png
+revision/biblioteca-institucional.png

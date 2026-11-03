@@ -4,3 +4,11 @@ limite_municipal.geojson
 limite_municipalV2_nosimplify.geojson
 Semadetlogo.png
 opencode/
+instance/
+.venv/
+.git/
+.pytest_cache/
+__pycache__/
+.env
+
+revision/

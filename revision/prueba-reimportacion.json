@@ -1,0 +1,15 @@
+{
+  "source": "ANP_Jalisco_1407_1_4_8_1.gpkg",
+  "tests": {
+    "feature_count_preserved": 473,
+    "area_count_preserved": 68,
+    "reimport_ids_equal": true,
+    "reimport_full_stats_equal": true,
+    "reimport_jalisco_stats_equal": true,
+    "document_area_reference_preserved": true,
+    "explicit_alias_reference_preserved": true,
+    "explicit_alias_does_not_create_extra_area": true
+  },
+  "scope": "Module + backend area registry. Isolated SQLite fixture under work; no active app data modified.",
+  "fixture_instance": "C:\\Users\\Javier Sampayo\\Documents\\Codex\\2026-10-28\\re\\work\\vector-review\\reimport-9324a6py"
+}

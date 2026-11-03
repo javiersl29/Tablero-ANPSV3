@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "dark_option_removed": true,
+  "isolated_popup": true,
+  "subzone_popup": true,
+  "reset_then_global_zone_and_subzone": true,
+  "global_detail_area_ids": 68,
+  "explicit_sheet_detail_isolates": true,
+  "page_errors": []
+}

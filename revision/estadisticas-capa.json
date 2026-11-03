@@ -1,0 +1,49 @@
+{
+  "all": {
+    "n_features": 473,
+    "n_esquemas": 68,
+    "n_modalidades": 68,
+    "n_tipos": 21,
+    "n_municipios": 92,
+    "suma_ha": 3698492.995193914,
+    "geometry_sum_ha": 3696464.593790787,
+    "union_ha": 3448107.232216895,
+    "traslape_ha": 248357.3615738917,
+    "attribute_minus_union_ha": 250385.76297701895,
+    "admin_polygons": {
+      "Estatal": 265,
+      "Municipal": 18,
+      "Federal": 190
+    },
+    "admin_names": {
+      "Estatal": 20,
+      "Municipal": 9,
+      "Federal": 39
+    },
+    "area_method": "SUPERFICIE de origen para suma; unión de geometrías completas en EPSG:32613 para cobertura",
+    "fuente": "ANP_Jalisco_1407_1_4_8_1.gpkg"
+  },
+  "jalisco": {
+    "n_features": 465,
+    "n_esquemas": 68,
+    "n_modalidades": 68,
+    "n_tipos": 21,
+    "n_municipios": 89,
+    "suma_ha": 1737708.3668806432,
+    "geometry_sum_ha": 1736811.0705070198,
+    "union_ha": 1546744.2399067618,
+    "traslape_ha": 190066.83060025796,
+    "attribute_minus_union_ha": 190964.1269738814,
+    "admin_polygons": {
+      "Estatal": 265,
+      "Municipal": 18,
+      "Federal": 182
+    },
+    "admin_names": {
+      "Estatal": 20,
+      "Municipal": 9,
+      "Federal": 39
+    },
+    "area_method": "SUPERFICIE de origen para suma; unión de geometrías completas en EPSG:32613 para cobertura"
+  }
+}

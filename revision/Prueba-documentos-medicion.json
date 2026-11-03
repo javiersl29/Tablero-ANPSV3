@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "drawn_area_analysis": true,
+  "documents_for_intersected_anp": 2,
+  "deduplicated_by_area": true,
+  "reopen_preserves_documents": true,
+  "pdf_viewer_returns_to_analysis": true,
+  "no_intersection_handled": true,
+  "public_notice_and_contact": true,
+  "mobile_no_overflow": true,
+  "page_errors": []
+}
