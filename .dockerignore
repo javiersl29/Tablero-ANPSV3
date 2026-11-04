@@ -5,6 +5,7 @@ limite_municipalV2_nosimplify.geojson
 Semadetlogo.png
 opencode/
 instance/
+deployment-seed/
 .venv/
 .git/
 .pytest_cache/

@@ -15,6 +15,7 @@ node_modules/
 Thumbs.db
 *.log
 instance/
+deployment-seed/
 .venv/
 .pytest_cache/
 __pycache__/
