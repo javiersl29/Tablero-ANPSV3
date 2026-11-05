@@ -98,7 +98,14 @@ def build_pdf(summary, legal, documents, features, view, logo_path, base_url):
         return f'{v:,.2f} ha' if isinstance(v, (int, float)) else str(v or 'No disponible')
     doc = SimpleDocTemplate(out, pagesize=A4, rightMargin=40, leftMargin=40, topMargin=76, bottomMargin=44, title='Ficha del ANP — '+summary['name'], author='SEMADET · Jalisco')
     story = [p('FICHA DEL ÁREA DE CONSERVACIÓN', 'AtlasSmall'), p(summary['name'], 'AtlasTitle')]
-    story.append(facts([('Nivel administrativo', ' · '.join(summary['ADMIN'])), ('Modalidad', ' · '.join(summary['TIPO'])), ('Municipios de Jalisco', ', '.join(summary['MUNICIPIO'])), ('Región / JIMA', ', '.join(summary['REGION'])+' / '+', '.join(summary['JIMA']))]))
+    official = legal.get('verified') is True or legal.get('official_repository') is True
+    if official:
+        story.append(facts([('Denominación del instrumento', legal.get('official_name') or summary['name']), ('Nivel administrativo', legal.get('administrative_level')), ('Categoría', legal.get('category')), ('Superficie del instrumento', fmt(legal.get('surface_ha')))]))
+        story.append(p('Municipios del instrumento: '+str(legal.get('municipalities') or 'No disponible'), 'AtlasBody'))
+        provenance = legal.get('repository_source', {})
+        story.append(p('Fuente: '+(provenance.get('title', '')+' · '+provenance.get('sheet', '')+' · fila '+str(provenance.get('row', '')) if legal.get('official_repository') else 'Documento fuente cotejado en Administración')+'. El ámbito del instrumento puede abarcar otras entidades.', 'AtlasSmall'))
+    else:
+        story.append(p('Datos del instrumento pendientes de captura. Consulta la cartografía y los documentos de referencia.', 'AtlasSmall'))
     view_label = {'general':'Contorno general', 'zoning':'Zonificación', 'subzones':'Subzonificación'}[view]
     story += [section('Mapa del ANP · '+view_label), AreaMap(features, view=view), Spacer(1, 5)]
     story.append(p('Ámbito Jalisco. Contorno derivado de la unión de los registros disponibles; no sustituye el plano del instrumento legal. La ausencia de atributos de zona no acredita ausencia de un Programa de Manejo.', 'AtlasSmall'))
@@ -114,7 +121,7 @@ def build_pdf(summary, legal, documents, features, view, logo_path, base_url):
     story.append(p('Datos de referencia del repositorio institucional; su transcripción no certifica la vigencia jurídica. La superficie del instrumento puede incluir territorio fuera de Jalisco.', 'AtlasSmall'))
     decrees = [d for d in documents if d['kind'] == 'decreto']
     story.append(p('Documentos legales públicos: '+('; '.join(d['title'] for d in decrees) if decrees else 'Sin documento público verificado vinculado.'), 'AtlasSmall'))
-    story += [section('02 · Cartografía y archivos SIG'), facts([('Cobertura geométrica en Jalisco', fmt(summary['coverage_ha'])), ('Suma de superficies de origen', fmt(summary['surface_ha'])), ('Registros cartográficos', str(summary['records'])), ('Zonas / subzonas registradas', f"{len([x for x in summary['ZONA'] if x != 'Sin asignar'])} / {len([x for x in summary['SUBZONA'] if x != 'Sin asignar'])}"), ('Formatos de descarga', 'GeoJSON y KML · WGS84 (EPSG:4326)')])]
+    story += [section('02 · Cartografía y archivos SIG'), facts([('Municipios en la capa', ', '.join(summary['MUNICIPIO'])), ('Nivel administrativo en la capa', ' · '.join(summary['ADMIN'])), ('Modalidad en la capa', ' · '.join(summary['TIPO'])), ('Cobertura geométrica en Jalisco', fmt(summary['coverage_ha'])), ('Suma de superficies de origen', fmt(summary['surface_ha'])), ('Registros cartográficos', str(summary['records'])), ('Zonas / subzonas registradas', f"{len([x for x in summary['ZONA'] if x != 'Sin asignar'])} / {len([x for x in summary['SUBZONA'] if x != 'Sin asignar'])}"), ('Formatos de descarga', 'GeoJSON y KML · WGS84 (EPSG:4326)')])]
     story.append(p('La suma de atributos puede incluir superposiciones. La cobertura geométrica corresponde a la unión de los polígonos y no equivale a la superficie decretada.', 'AtlasSmall'))
     for extension in ['geojson', 'kml']:
         url = base_url+f"api/areas/{summary['id']}/geometry.{extension}?view={view}"

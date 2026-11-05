@@ -6,6 +6,7 @@ import json
 import os
 import secrets
 import shutil
+import sqlite3
 import time
 import uuid
 from datetime import timedelta
@@ -206,6 +207,23 @@ def create_app(test_config=None):
             response.headers['Cache-Control'] = 'no-store'
         return response
 
+    @app.get('/api/areas/<area_id>/layer.gpkg')
+    def area_geopackage(area_id):
+        from services.area_geopackage import build_geopackage
+        from services.area_views import features_for, summarize
+        active = get_active(instance)
+        if not active:
+            abort(404)
+        folder = instance / 'datasets' / active['id']
+        fs = features_for(folder, area_id)
+        if not fs:
+            abort(404)
+        summary = summarize(fs)
+        payload = build_geopackage(folder, fs)
+        response = send_file(io.BytesIO(payload), mimetype='application/geopackage+sqlite3', as_attachment=True, download_name=secure_filename(summary['name'])+'.gpkg')
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+
     @app.get('/api/areas/<area_id>/geometry.<extension>')
     def area_geometry(area_id, extension):
         from services.area_views import area_layer
@@ -255,10 +273,12 @@ def create_app(test_config=None):
     def edit_area_profile(area_id):
         _, _, previous = area_context(area_id)
         body = request.get_json(silent=True) or {}
-        for key in ['date','instrument','surface_ha','validity','status']:
+        for key in ['date','instrument','surface_ha','validity','status','municipalities','source_document_id','verified']:
             if key in body:
                 value = body[key]
-                if key == 'surface_ha':
+                if key == 'verified':
+                    if not isinstance(value, bool): abort(422, description='Validación documental no válida.')
+                elif key == 'surface_ha':
                     try:
                         value = float(value) if value is not None else None
                         import math
@@ -267,6 +287,13 @@ def create_app(test_config=None):
                 elif value is not None:
                     value = str(value).strip()[:1000]
                 previous[key] = value
+        # Manual edits supersede the spreadsheet transcription and its provenance.
+        previous['official_repository'] = False
+        if previous.get('verified'):
+            with database(instance) as db:
+                source = db.execute("SELECT kind FROM documents WHERE id=? AND area_id=?", (previous.get('source_document_id'), area_id)).fetchone()
+            if not source or source['kind'] not in {'decreto','programa_manejo','plan_manejo'}:
+                abort(422, description='Selecciona un decreto o programa/plan de manejo vinculado a esta ANP para validar los datos.')
         previous['reference'] = 'Repositorio institucional · datos revisados en Administración'
         with database(instance) as db:
             db.execute('INSERT INTO area_profiles(area_id,metadata_json) VALUES(?,?) ON CONFLICT(area_id) DO UPDATE SET metadata_json=excluded.metadata_json', (area_id,json.dumps(previous, ensure_ascii=False)))
@@ -312,6 +339,67 @@ def create_app(test_config=None):
         response.headers["Content-Security-Policy"] = "frame-ancestors 'self'"
         response.headers["Cache-Control"] = "no-store" if not document_public(row) else "private, max-age=0"
         return response
+
+    @app.get('/api/admin/deployment-sync/status')
+    @admin
+    def deployment_sync_status():
+        from services.deployment_sync import snapshot, fingerprint
+        data = snapshot(instance)
+        return jsonify(data=data, fingerprint=fingerprint(data))
+
+    @app.post('/api/admin/deployment-sync/begin')
+    @admin
+    def deployment_sync_begin():
+        from services.deployment_sync import snapshot, fingerprint
+        expected = (request.get_json(silent=True) or {}).get('expected')
+        if expected != fingerprint(snapshot(instance)):
+            abort(409, description='Los datos remotos cambiaron.')
+        identifier = str(uuid.uuid4())
+        folder = instance / 'staging' / ('sync-'+identifier)
+        folder.mkdir()
+        (folder/'session.json').write_text(json.dumps({'user':g.user['id'],'expected':expected,'created':time.time()}))
+        return jsonify(id=identifier)
+
+    def deployment_sync_folder(identifier):
+        try:
+            if str(uuid.UUID(identifier)) != identifier: raise ValueError()
+        except ValueError:
+            abort(404)
+        folder = instance / 'staging' / ('sync-'+identifier)
+        if not (folder/'session.json').exists(): abort(404)
+        data = json.loads((folder/'session.json').read_text())
+        if data['user'] != g.user['id'] or time.time()-data['created'] > 8*3600:
+            abort(403)
+        return folder, data
+
+    @app.post('/api/admin/deployment-sync/<identifier>/part/<int:index>')
+    @admin
+    def deployment_sync_part(identifier, index):
+        folder, _ = deployment_sync_folder(identifier)
+        if index < 0 or index >= 128 or not request.content_length or request.content_length > 8*1024*1024:
+            abort(413)
+        blob = request.get_data()
+        (folder/f'part-{index:03}').write_bytes(blob)
+        return jsonify(part=index, sha256=hashlib.sha256(blob).hexdigest())
+
+    @app.post('/api/admin/deployment-sync/<identifier>/apply')
+    @admin
+    def deployment_sync_apply(identifier):
+        from services.deployment_sync import merge_bundle
+        folder, data = deployment_sync_folder(identifier)
+        count = (request.get_json(silent=True) or {}).get('count')
+        if not isinstance(count, int) or not 1 <= count <= 128: abort(422)
+        with (folder/'payload.tar.gz').open('wb') as out:
+            for i in range(count):
+                part = folder/f'part-{i:03}'
+                if not part.exists(): abort(422, description='Transferencia incompleta.')
+                with part.open('rb') as stream: shutil.copyfileobj(stream, out)
+        try:
+            result = merge_bundle(instance, folder, data['expected'])
+        except (ValueError, KeyError, sqlite3.Error) as exc:
+            abort(409, description=str(exc))
+        shutil.rmtree(folder)
+        return jsonify(result)
 
     @app.get("/api/admin/session")
     def admin_session():

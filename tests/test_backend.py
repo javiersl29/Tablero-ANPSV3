@@ -59,6 +59,41 @@ def test_authentication_csrf_and_private_source(env):
     assert client.post("/api/admin/logout").status_code == 403
     assert client.get("/instance/acceso-inicial.txt").status_code == 404
     assert client.post("/api/admin/layers/preview", data={"file": (io.BytesIO(b"garbage"), "bad.gpkg")}, headers=headers).status_code == 422
+
+
+def test_deployment_sync_preserves_credentials_and_rejects_remote_changes(env):
+    import json, tarfile, hashlib
+    from pathlib import Path
+    app, client, headers, tmp_path = env
+    path = tmp_path/'sync.gpkg'
+    gpkg(path, [('Área Uno', 'Jalisco')])
+    version = preview(client, headers, path).json['version_id']
+    assert activate(client, headers, version, True).status_code == 200
+    status = client.get('/api/admin/deployment-sync/status').json
+    assert app.test_client().get('/api/admin/deployment-sync/status').status_code == 401
+    assert client.post('/api/admin/deployment-sync/begin', json={'expected':status['fingerprint']}).status_code == 403
+    assert client.post('/api/admin/deployment-sync/begin', json={'expected':'wrong'}, headers=headers).status_code == 409
+    base = Path(app.config['DATA_DIR'])
+    asset = f'datasets/{version}/source.gpkg'
+    manifest = {'data':status['data'],'assets':{asset:hashlib.sha256((base/asset).read_bytes()).hexdigest()}}
+    stream = io.BytesIO()
+    with tarfile.open(fileobj=stream, mode='w:gz') as tar:
+        blob = json.dumps(manifest).encode();info = tarfile.TarInfo('manifest.json');info.size=len(blob);tar.addfile(info,io.BytesIO(blob))
+        tar.add(base/asset,arcname=asset)
+    blob = stream.getvalue()
+    with database(base) as db:credentials = tuple(db.execute('SELECT id,password_hash,session_version FROM users').fetchone())
+    identifier = client.post('/api/admin/deployment-sync/begin', json={'expected':status['fingerprint']}, headers=headers).json['id']
+    assert client.post(f'/api/admin/deployment-sync/{identifier}/part/0',data=blob,headers=headers).status_code == 200
+    result = client.post(f'/api/admin/deployment-sync/{identifier}/apply',json={'count':1},headers=headers)
+    assert result.status_code == 200
+    assert (base/'backups'/result.json['backup']).exists()
+    with database(base) as db:assert tuple(db.execute('SELECT id,password_hash,session_version FROM users').fetchone()) == credentials
+    status = client.get('/api/admin/deployment-sync/status').json
+    identifier = client.post('/api/admin/deployment-sync/begin',json={'expected':status['fingerprint']},headers=headers).json['id']
+    client.post(f'/api/admin/deployment-sync/{identifier}/part/0',data=blob,headers=headers)
+    with database(base) as db:db.execute("UPDATE areas SET name='Edición remota conservada' WHERE id=(SELECT id FROM areas LIMIT 1)")
+    assert client.post(f'/api/admin/deployment-sync/{identifier}/apply',json={'count':1},headers=headers).status_code == 409
+    with database(base) as db:assert db.execute('SELECT name FROM areas LIMIT 1').fetchone()[0]=='Edición remota conservada'
     assert client.post("/api/admin/layers/preview", data={"file": (io.BytesIO(b"garbage"), "bad.pdf")}, headers=headers).status_code == 415
 
 
@@ -194,6 +229,21 @@ def test_area_general_geometry_pdf_and_profile_access(env):
     assert public_catalog['validation'] == {}
     area = next(f for f in general['features'] if f['properties']['NOM_ANP'] == 'Área Uno')
     aid = area['properties']['area_id']
+    package = public.get('/api/areas/' + aid + '/layer.gpkg')
+    assert package.status_code == 200 and package.mimetype == 'application/geopackage+sqlite3'
+    exported = sqlite3.connect(':memory:')
+    exported.deserialize(package.data)
+    assert exported.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+    assert exported.execute('PRAGMA application_id').fetchone()[0] == 0x47504B47
+    assert exported.execute('SELECT COUNT(*) FROM anp').fetchone()[0] == 2
+    assert exported.execute('SELECT DISTINCT area_id FROM anp').fetchall() == [(aid,)]
+    assert exported.execute('SELECT DISTINCT NOM_ANP FROM anp').fetchall() == [('Área Uno',)]
+    fields = {r[1] for r in exported.execute('PRAGMA table_info(anp)')}
+    assert {'ZONA','SUBZONA','SUPERFICIE'} <= fields and 'path' not in fields
+    assert exported.execute('SELECT srs_id FROM gpkg_geometry_columns').fetchone()[0] == 32613
+    assert not exported.execute('PRAGMA foreign_key_check').fetchall()
+    exported.close()
+    assert public.get('/api/areas/missing/layer.gpkg').status_code == 404
     for detail_view in ['zoning', 'subzones']:
         global_details = public.get('/api/areas/detail?view=' + detail_view)
         assert global_details.status_code == 200
@@ -209,6 +259,14 @@ def test_area_general_geometry_pdf_and_profile_access(env):
     assert public.get('/api/areas/' + aid).json['decree']['instrument'] == 'Decreto de prueba'
     private_doc = client.post('/api/admin/documents', json={'area_id': aid, 'title': 'INTERNAL_SOURCE_DO_NOT_PRINT', 'kind': 'decreto', 'status': 'draft', 'source_url': 'https://example.org/private.pdf', 'document_state': 'unknown'}, headers=headers)
     assert private_doc.status_code == 201
+    official = {'verified': True, 'municipalities': 'Municipio del instrumento', 'source_document_id': 'missing'}
+    assert client.patch('/api/admin/areas/' + aid + '/profile', json=official, headers=headers).status_code == 422
+    official['source_document_id'] = private_doc.json['id']
+    assert client.patch('/api/admin/areas/' + aid + '/profile', json=official, headers=headers).status_code == 200
+    saved = public.get('/api/areas/' + aid).json['decree']
+    assert saved['verified'] is True and saved['municipalities'] == 'Municipio del instrumento'
+    other = next(f['properties']['area_id'] for f in general['features'] if f['properties']['area_id'] != aid)
+    assert client.patch('/api/admin/areas/' + other + '/profile', json=official, headers=headers).status_code == 422
     for view in ['general', 'zoning', 'subzones']:
         geometry = public.get('/api/areas/' + aid + '/geometry.geojson?view=' + view)
         assert geometry.status_code == 200
