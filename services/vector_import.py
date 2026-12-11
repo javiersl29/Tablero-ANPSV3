@@ -17,7 +17,7 @@ from typing import Any
 
 from pyproj import CRS, Transformer
 from shapely import force_2d, from_wkb, is_valid_reason, make_valid, normalize
-from shapely.geometry import mapping
+from shapely.geometry import mapping, MultiPolygon
 from shapely.ops import transform, unary_union
 
 REQUIRED_FIELDS = {"NOM_ANP", "ADMIN", "TIPO", "ENTIDAD", "MUNICIPIO", "REGION", "JIMA", "ZONA", "SUBZONA"}
@@ -78,6 +78,24 @@ def _geometry(blob: bytes, expected_srs: int):
     if not all(math.isfinite(v) for v in g.bounds):
         raise VectorImportError("La capa contiene coordenadas no finitas.")
     return g
+
+
+def projected_polygon(geometry):
+    """Repair coordinate conversion artifacts only in a derived polygon layer."""
+    if geometry.is_valid:
+        return geometry
+    repaired = make_valid(geometry)
+    if repaired.geom_type == "GeometryCollection":
+        parts = []
+        for item in repaired.geoms:
+            if item.geom_type == "Polygon":
+                parts.append(item)
+            elif item.geom_type == "MultiPolygon":
+                parts.extend(item.geoms)
+        repaired = MultiPolygon(parts)
+    if repaired.is_empty or repaired.geom_type not in {"Polygon", "MultiPolygon"} or not repaired.is_valid:
+        raise VectorImportError("La reproyección no produjo un polígono válido. Revisa la geometría de origen.")
+    return repaired
 
 
 def _stats(properties: list[dict], geometries: list) -> dict:
@@ -166,6 +184,7 @@ def load_gpkg(path: str | Path, layer: str | None = None) -> dict:
     invalid, repaired_for_area, area_differences, calculated_area, no_data = [], [], [], [], Counter()
     exact: dict[str, list[dict]] = defaultdict(list)
     state_mismatch, outside, missing_names = [], [], []
+    reprojected = []
     geom_column = geom_info["column_name"]
     for i, row in enumerate(rows):
         g = _geometry(row[geom_column], srs_id)
@@ -197,7 +216,7 @@ def load_gpkg(path: str | Path, layer: str | None = None) -> dict:
         area_geom = transform(area_transform, diagnostic)
         if not area_geom.is_valid:
             repaired_for_area.append(p["fid"])
-            area_geom = make_valid(area_geom)
+            area_geom = projected_polygon(area_geom)
         area_ha = area_geom.area / 10000
         n = _number(p.get("SUPERFICIE"))
         if n is None or n < 0:
@@ -207,12 +226,18 @@ def load_gpkg(path: str | Path, layer: str | None = None) -> dict:
         if abs(n - area_ha) > max(0.001, area_ha * 0.001):
             area_differences.append({"fid": p["fid"], "source_ha": n, "geometry_ha_utm13": area_ha, "difference_ha": n - area_ha})
         wgs = transform(wgs_transform, g)
+        if g.is_valid and not wgs.is_valid:
+            reprojected.append({"fid": p["fid"], "view": "full"})
+            wgs = projected_polygon(wgs)
         point = wgs.representative_point()
         p["lon"], p["lat"] = point.x, point.y
         if not (-180 <= point.x <= 180 and -90 <= point.y <= 90):
             raise VectorImportError("Coordenadas fuera del rango geográfico esperado.")
         full.append({"type": "Feature", "properties": p, "geometry": mapping(wgs)})
         render_geom = transform(area_to_wgs, area_geom.simplify(20, preserve_topology=True))
+        if not render_geom.is_valid:
+            reprojected.append({"fid": p["fid"], "view": "display"})
+            render_geom = projected_polygon(render_geom)
         display.append({"type": "Feature", "properties": p, "geometry": mapping(render_geom)})
         properties.append(p)
         projected.append(area_geom)
@@ -233,6 +258,7 @@ def load_gpkg(path: str | Path, layer: str | None = None) -> dict:
     issue("mixed_admin", "Un mismo nombre tiene más de un nivel administrativo; revisar criterio de clasificación.", mixed_admin)
     issue("invalid_geometry", "Geometrías de origen inválidas: las estadísticas diagnósticas usan reparación, el GeoJSON completo conserva el original.", invalid)
     issue("projection_repair", "La transformación para área requiere reparación topológica diagnóstica.", repaired_for_area)
+    issue("wgs_repair", "Se corrigieron intersecciones al transformar a WGS84 en las vistas derivadas.", reprojected, "info")
     issue("calculated_source_area", "SUPERFICIE ausente o inválida se calculó desde geometría en UTM13.", calculated_area)
     issue("area_difference", "Diferencias superiores a 0.1% entre SUPERFICIE y geometría UTM13.", area_differences)
     issue("missing_name", "Existen registros sin nombre; requieren identificación antes de publicar.", missing_names)

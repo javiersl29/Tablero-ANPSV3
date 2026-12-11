@@ -9,6 +9,7 @@ from pyproj import CRS, Transformer
 from shapely import make_valid, union_all
 from shapely.geometry import mapping, shape
 from shapely.ops import transform
+from .vector_import import projected_polygon
 
 TO_UTM = Transformer.from_crs(4326, 32613, always_xy=True).transform
 TO_WGS = Transformer.from_crs(32613, 4326, always_xy=True).transform
@@ -30,7 +31,7 @@ def native_geometries(folder):
         for index, row in enumerate(db.execute('SELECT * FROM ' + _q(layer['table_name']))):
             row = dict(row)
             geometry = _geometry(row[layer['column_name']], layer['srs_id'])
-            result[row.get('fid', index + 1)] = make_valid(transform(project, geometry))
+            result[row.get('fid', index + 1)] = projected_polygon(transform(project, geometry))
         return result
 
 
@@ -86,7 +87,7 @@ def display_outline(geometry):
 def render_geometry(geometry):
     """Full precision fill, with a separate, non-authoritative outline."""
     return {
-        'geometry': mapping(transform(TO_WGS, geometry)),
+        'geometry': mapping(projected_polygon(transform(TO_WGS, geometry))),
         'display_outline': mapping(transform(TO_WGS, display_outline(geometry))),
     }
 

@@ -5,6 +5,20 @@ from shapely.geometry import LineString, MultiPolygon, Polygon, box, mapping, sh
 from shapely.ops import transform
 
 from services.area_views import TO_UTM, TO_WGS, area_layer, display_outline, merged, polygons
+from services.vector_import import projected_polygon, VectorImportError
+
+
+def test_projection_repairs_keep_all_polygon_parts_without_linear_residue():
+    a = box(0, 0, 1, 1)
+    b = box(1, 0, 2, 1)
+    island = box(5, 5, 5.001, 5.001)
+    original = MultiPolygon([a, b, island])
+    assert not original.is_valid
+    repaired = projected_polygon(original)
+    assert repaired.is_valid and repaired.equals(a.union(b).union(island))
+    assert projected_polygon(island) is island
+    with pytest.raises(VectorImportError):
+        projected_polygon(Polygon([(0, 0), (1, 0), (2, 0), (0, 0)]))
 
 
 def feature(geometry, area='area-a', zone='Zona Núcleo', subzone='Protección'):
