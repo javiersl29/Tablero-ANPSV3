@@ -1,0 +1,341 @@
+{
+  "ADMIN": {
+    "Federal": [
+      "#006D63",
+      0.55,
+      []
+    ],
+    "Estatal": [
+      "#4058A1",
+      0.55,
+      [
+        9,
+        3
+      ]
+    ],
+    "Municipal": [
+      "#AB501B",
+      0.55,
+      [
+        2,
+        2
+      ]
+    ],
+    "Sin asignar": [
+      "#66717A",
+      0.04,
+      [
+        1,
+        4
+      ]
+    ]
+  },
+  "ZONA": {
+    "Zona Núcleo": [
+      "#005747",
+      0.78,
+      []
+    ],
+    "Zona de Amortiguamiento": [
+      "#318D80",
+      0.3,
+      [
+        8,
+        3
+      ]
+    ],
+    "Protección": [
+      "#83538F",
+      0.57,
+      [
+        5,
+        2,
+        1,
+        2
+      ]
+    ],
+    "Sin asignar": [
+      "#66717A",
+      0.04,
+      [
+        1,
+        4
+      ]
+    ]
+  },
+  "PALETTE": [
+    "#155D55",
+    "#4058A1",
+    "#AB501B",
+    "#83538F",
+    "#507533",
+    "#A53857",
+    "#187795",
+    "#916819",
+    "#6657A1",
+    "#396579",
+    "#718134",
+    "#984664",
+    "#327E71",
+    "#B25237",
+    "#376CB4",
+    "#635D33",
+    "#803751",
+    "#30623C",
+    "#87653F",
+    "#556E87"
+  ],
+  "fallback": [
+    "#66717A",
+    0.4,
+    [
+      6,
+      3
+    ]
+  ],
+  "SUBZONA": {
+    "Zona Núcleo": [
+      "#005747",
+      0.78,
+      []
+    ],
+    "Zona de Amortiguamiento": [
+      "#318D80",
+      0.3,
+      [
+        8,
+        3
+      ]
+    ],
+    "Protección": [
+      "#83538F",
+      0.57,
+      [
+        5,
+        2,
+        1,
+        2
+      ]
+    ],
+    "Sin asignar": [
+      "#66717A",
+      0.04,
+      [
+        1,
+        4
+      ]
+    ],
+    "Aprovechamiento": [
+      "#155D55",
+      0.55,
+      []
+    ],
+    "Aprovechamiento Especial": [
+      "#4058A1",
+      0.55,
+      []
+    ],
+    "Aprovechamiento Sustenable de los Recusos Naturales": [
+      "#AB501B",
+      0.55,
+      []
+    ],
+    "Aprovechamiento Sustentable": [
+      "#83538F",
+      0.55,
+      []
+    ],
+    "Aprovechamiento Sustentable de los Agroecosistemas": [
+      "#507533",
+      0.55,
+      []
+    ],
+    "Aprovechamiento Sustentable de los Recursos Agroecológicos": [
+      "#A53857",
+      0.55,
+      []
+    ],
+    "Aprovechamiento Sustentable de los Recursos Naturales": [
+      "#187795",
+      0.55,
+      []
+    ],
+    "Aprovechamiento sustentable de agroecosistemas": [
+      "#916819",
+      0.55,
+      []
+    ],
+    "Aprovechamiento sustentable de los recursos naturales": [
+      "#6657A1",
+      0.55,
+      []
+    ],
+    "Asentamientos Humanos Consolidados": [
+      "#396579",
+      0.55,
+      []
+    ],
+    "Asentamientos Humanos I": [
+      "#718134",
+      0.55,
+      []
+    ],
+    "Asentamientos Humanos II": [
+      "#984664",
+      0.55,
+      []
+    ],
+    "Recuperación": [
+      "#327E71",
+      0.55,
+      []
+    ],
+    "Restauración": [
+      "#B25237",
+      0.55,
+      []
+    ],
+    "Subsona de amortiguamiento": [
+      "#376CB4",
+      0.55,
+      []
+    ],
+    "Subzona Uso Publico": [
+      "#635D33",
+      0.55,
+      []
+    ],
+    "Subzona de Infraestructura": [
+      "#803751",
+      0.55,
+      []
+    ],
+    "Subzona de Preservacion (Proteccion)": [
+      "#30623C",
+      0.55,
+      []
+    ],
+    "Subzona de Protección": [
+      "#87653F",
+      0.55,
+      []
+    ],
+    "Subzona de uso público": [
+      "#556E87",
+      0.55,
+      []
+    ],
+    "Uso Público": [
+      "#155D55",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Uso Restringido": [
+      "#4058A1",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Uso Tradicional": [
+      "#AB501B",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Zona de Conservación": [
+      "#83538F",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Zona de Restauración": [
+      "#507533",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Zona de Uso Público": [
+      "#A53857",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Zona de infraestructura": [
+      "#187795",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Zona de protección": [
+      "#916819",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Zona de restauracion": [
+      "#6657A1",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Zona de uso publico": [
+      "#396579",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Zonas de protección hidrológica municipal": [
+      "#718134",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Área Natural Protegida": [
+      "#984664",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Área Urbana": [
+      "#327E71",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ],
+    "Área de Amortiguamiento": [
+      "#B25237",
+      0.55,
+      [
+        6,
+        3
+      ]
+    ]
+  }
+}

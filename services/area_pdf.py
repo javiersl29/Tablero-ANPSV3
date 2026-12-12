@@ -6,6 +6,8 @@ from datetime import datetime
 from html import escape
 
 from reportlab.lib import colors
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -13,21 +15,40 @@ from reportlab.platypus import Flowable, Paragraph, SimpleDocTemplate, Spacer, T
 
 from .area_views import merged, display_outline, polygons
 
-INK = colors.HexColor('#203B37')
+INK = colors.HexColor('#263B40')
 TEAL = colors.HexColor('#155D55')
 BRAND = colors.HexColor('#4DC2B3')
-PALETTE = ['#155D55', '#4DC2B3', '#C18A51', '#628693', '#9BC8B7', '#A6A0BB', '#D2AC70', '#8BABA6']
+STATIC = Path(__file__).resolve().parents[1] / 'static'
+SYMBOLS = json.loads((STATIC / 'symbology.json').read_text(encoding='utf8'))
+for face in ['Montserrat-SemiBold', 'Poppins-Regular']:
+    pdfmetrics.registerFont(TTFont(face, str(STATIC / 'fonts' / (face + '.ttf'))))
+
+
+def symbol(view, name):
+    key = {'general': 'ADMIN', 'zoning': 'ZONA', 'subzones': 'SUBZONA'}[view]
+    value, opacity, dash = SYMBOLS[key].get(name, SYMBOLS['fallback'])
+    stroke = colors.HexColor(value)
+    fill = colors.Color(*(1 - (1 - c) * opacity for c in stroke.rgb()))
+    return fill, stroke, [n * .55 for n in dash]
+
+
+def reference_date(value):
+    try:
+        return datetime.fromisoformat(str(value)).strftime('%d/%m/%Y')
+    except ValueError:
+        return value
 
 
 class AreaMap(Flowable):
     def __init__(self, features, width=515, height=250, view='general'):
         super().__init__()
         self.width, self.height = width, height
+        self.view = view
         from collections import defaultdict
         groups = defaultdict(list)
         for f in features:
             p = f['properties']
-            key = 'Contorno general' if view == 'general' else p['ZONA'] if view == 'zoning' else p['SUBZONA']
+            key = p.get('ADMIN') if view == 'general' else p['ZONA'] if view == 'zoning' else p['SUBZONA']
             groups[key].append(f)
         self.groups = [(key, merged(fs)) for key, fs in sorted(groups.items())]
         self.outline = merged(features)
@@ -40,10 +61,13 @@ class AreaMap(Flowable):
         scale = min((self.width - 72) / max(xmax-xmin, 1), (self.height-58) / max(ymax-ymin, 1))
         ox = (self.width - (xmax-xmin)*scale)/2
         oy = (self.height - (ymax-ymin)*scale)/2
-        for index, (name, geometry) in enumerate(self.groups):
-            c.setFillColor(colors.HexColor('#D7DFDC' if name == 'Sin asignar' else PALETTE[index % len(PALETTE)]))
-            c.setStrokeColor(TEAL)
-            c.setLineWidth(.45)
+        c.saveState()
+        for name, geometry in self.groups:
+            fill, stroke, dash = symbol(self.view, name)
+            c.setFillColor(fill)
+            c.setStrokeColor(stroke)
+            c.setDash(dash)
+            c.setLineWidth(.85)
             for polygon in polygons(geometry):
                 path = c.beginPath()
                 for ring in [polygon.exterior, *polygon.interiors]:
@@ -60,13 +84,14 @@ class AreaMap(Flowable):
                 path.moveTo(ox+(points[0][0]-xmin)*scale, oy+(points[0][1]-ymin)*scale)
                 for x,y in points[1:]:path.lineTo(ox+(x-xmin)*scale, oy+(y-ymin)*scale)
                 c.drawPath(path, fill=0, stroke=1)
+        c.restoreState()
         c.setStrokeColor(INK)
         c.setFillColor(INK)
         c.setLineWidth(1)
         c.line(self.width-22, self.height-45, self.width-22, self.height-20)
         p = c.beginPath(); p.moveTo(self.width-26, self.height-27); p.lineTo(self.width-22, self.height-18); p.lineTo(self.width-18, self.height-27)
         c.drawPath(p, fill=1, stroke=0)
-        c.setFont('Helvetica-Bold', 9); c.drawCentredString(self.width-22, self.height-13, 'N')
+        c.setFont('Montserrat-SemiBold', 9); c.drawCentredString(self.width-22, self.height-13, 'N')
         # A projected metric scale, independent of browser zoom or tile availability.
         import math
         target = 90 / scale
@@ -74,7 +99,7 @@ class AreaMap(Flowable):
         length = max(v*unit for v in [1, 2, 5, 10] if v*unit <= target) if target >= unit else unit
         c.line(18, 17, 18+length*scale, 17)
         c.line(18, 14, 18, 20); c.line(18+length*scale, 14, 18+length*scale, 20)
-        c.setFont('Helvetica', 7)
+        c.setFont('Poppins-Regular', 7)
         c.drawString(18, 6, f'{length/1000:g} km' if length >= 1000 else f'{length:g} m')
         c.drawRightString(self.width-12, 7, 'UTM 13N · Norte de cuadrícula')
 
@@ -82,10 +107,10 @@ class AreaMap(Flowable):
 def build_pdf(summary, legal, documents, features, view, logo_path, base_url):
     out = io.BytesIO()
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name='AtlasTitle', fontName='Helvetica-Bold', fontSize=20, leading=24, textColor=TEAL, spaceAfter=10))
-    styles.add(ParagraphStyle(name='AtlasSection', fontName='Helvetica-Bold', fontSize=11, leading=14, textColor=TEAL, spaceBefore=13, spaceAfter=7, keepWithNext=True))
-    styles.add(ParagraphStyle(name='AtlasBody', fontName='Helvetica', fontSize=9, leading=13, textColor=INK, spaceAfter=5))
-    styles.add(ParagraphStyle(name='AtlasSmall', fontName='Helvetica', fontSize=7.5, leading=10, textColor=colors.HexColor('#58736A'), spaceAfter=4))
+    styles.add(ParagraphStyle(name='AtlasTitle', fontName='Montserrat-SemiBold', fontSize=20, leading=24, textColor=TEAL, spaceAfter=10))
+    styles.add(ParagraphStyle(name='AtlasSection', fontName='Montserrat-SemiBold', fontSize=11, leading=14, textColor=TEAL, spaceBefore=13, spaceAfter=7, keepWithNext=True))
+    styles.add(ParagraphStyle(name='AtlasBody', fontName='Poppins-Regular', fontSize=9, leading=13, textColor=INK, spaceAfter=5))
+    styles.add(ParagraphStyle(name='AtlasSmall', fontName='Poppins-Regular', fontSize=7.5, leading=10, textColor=colors.HexColor('#475A61'), spaceAfter=4))
     def p(text, style='AtlasBody'):
         return Paragraph(escape(str(text or 'No disponible')), styles[style])
     def section(text):
@@ -111,13 +136,16 @@ def build_pdf(summary, legal, documents, features, view, logo_path, base_url):
     story.append(p('Ámbito Jalisco. Contorno derivado de la unión de los registros disponibles; no sustituye el plano del instrumento legal. La ausencia de atributos de zona no acredita ausencia de un Programa de Manejo.', 'AtlasSmall'))
     if view != 'general':
         keys = sorted({f['properties']['ZONA' if view == 'zoning' else 'SUBZONA'] for f in features})
-        story.append(p('Leyenda: '+ ' | '.join(f'{i+1}. {key}' for i,key in enumerate(keys)), 'AtlasSmall'))
-        # Colour keys remain readable when printed in colour; every category is named.
-        table = Table([[Spacer(8,8), p(key, 'AtlasSmall')] for i,key in enumerate(keys)], colWidths=[20,495])
-        for i,key in enumerate(keys):
-            table.setStyle(TableStyle([('BACKGROUND',(0,i),(0,i),colors.HexColor('#D7DFDC' if key == 'Sin asignar' else PALETTE[i % len(PALETTE)]))]))
+        story.append(p('Leyenda', 'AtlasSmall'))
+        table = Table([[Spacer(8, 8), p(key, 'AtlasSmall')] for key in keys], colWidths=[25, 490])
+        for i, key in enumerate(keys):
+            fill, stroke, dash = symbol(view, key)
+            table.setStyle(TableStyle([
+                ('BACKGROUND', (0,i), (0,i), fill),
+                ('LINEBELOW', (0,i), (0,i), 1.2, stroke, 0, dash or None)
+            ]))
         story.append(table)
-    story += [section('01 · Decreto, certificado o instrumento de conservación'), facts([('Fecha de referencia', legal.get('date')), ('Publicación / instrumento', legal.get('instrument')), ('Superficie del instrumento', fmt(legal.get('surface_ha'))), ('Vigencia registrada', legal.get('validity')), ('Estado registrado', legal.get('status'))])]
+    story += [section('01 · Decreto, certificado o instrumento de conservación'), facts([('Fecha de referencia', reference_date(legal.get('date'))), ('Publicación / instrumento', legal.get('instrument')), ('Superficie del instrumento', fmt(legal.get('surface_ha'))), ('Vigencia registrada', legal.get('validity')), ('Estado registrado', legal.get('status'))])]
     story.append(p('Datos de referencia del repositorio institucional; su transcripción no certifica la vigencia jurídica. La superficie del instrumento puede incluir territorio fuera de Jalisco.', 'AtlasSmall'))
     decrees = [d for d in documents if d['kind'] == 'decreto']
     story.append(p('Documentos legales públicos: '+('; '.join(d['title'] for d in decrees) if decrees else 'Sin documento público verificado vinculado.'), 'AtlasSmall'))
@@ -144,10 +172,10 @@ def build_pdf(summary, legal, documents, features, view, logo_path, base_url):
         c.saveState()
         c.setFillColor(TEAL); c.rect(0, A4[1]-7, A4[0], 7, fill=1, stroke=0)
         if logo_path.exists(): c.drawImage(str(logo_path), 40, A4[1]-58, width=26, height=33, preserveAspectRatio=True, mask='auto')
-        c.setFillColor(INK); c.setFont('Helvetica-Bold', 10); c.drawString(78, A4[1]-37, 'Medio Ambiente y Desarrollo Territorial')
-        c.setFont('Helvetica', 8); c.drawString(78, A4[1]-50, 'Gobierno de Jalisco · Atlas de conservación')
+        c.setFillColor(INK); c.setFont('Montserrat-SemiBold', 10); c.drawString(78, A4[1]-37, 'Medio Ambiente y Desarrollo Territorial')
+        c.setFont('Poppins-Regular', 8); c.drawString(78, A4[1]-50, 'Gobierno de Jalisco · Atlas de conservación')
         c.setStrokeColor(BRAND); c.line(40, 34, A4[0]-40, 34)
-        c.setFont('Helvetica', 7); c.drawString(40, 22, 'SEMADET · Generado el '+datetime.now().strftime('%d/%m/%Y'))
+        c.setFont('Poppins-Regular', 7); c.drawString(40, 22, 'SEMADET · Generado el '+datetime.now().strftime('%d/%m/%Y'))
         c.drawRightString(A4[0]-40, 22, f'Página {c.getPageNumber()}')
         c.restoreState()
     doc.build(story, onFirstPage=page, onLaterPages=page)

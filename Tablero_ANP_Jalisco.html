@@ -3,22 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Atlas de conservación de Jalisco · SEMADET</title>
+<link rel="stylesheet" href="/static/fonts.css"><title>Atlas de conservación de Jalisco · SEMADET</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/legacy.css"><link rel="stylesheet" href="/static/atlas.css"></head>
+<link rel="stylesheet" href="/static/legacy.css"><link rel="stylesheet" href="/static/atlas.css"><link rel="stylesheet" href="/static/institutional.css"></head>
 <body>
 <div id="atlas-loading" role="status"><strong>Atlas de conservación</strong><span>Preparando cartografía y estadísticas de Jalisco…</span></div><div class="app">
 <header class="top">
   <div class="brand"><a href="/" class="brand-identity"><img src="/static/semadet.png" alt="Medio Ambiente y Desarrollo Territorial · Jalisco"><span>Medio Ambiente y<br>Desarrollo Territorial<small>JALISCO</small></span></a><div class="brand-title"><h1>Atlas de conservación</h1><p>Áreas Naturales Protegidas y otras modalidades de conservación</p></div></div><div class="hd-actions">
-    <button type="button" class="hd-btn" id="hd-download" title="Descargar datos">
+    <button type="button" class="hd-btn" id="hd-download" title="Descargar datos" aria-label="Descargar datos">
       <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M7 10l5 5 5-5"></path><path d="M12 15V3"></path></svg>
       <span>Descargar</span>
     </button>
-    <button type="button" class="hd-btn" id="hd-share" title="Compartir">
+    <button type="button" class="hd-btn" id="hd-share" title="Compartir" aria-label="Compartir">
       <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4"></path><path d="M15.4 6.5l-6.8 4"></path></svg>
       <span>Compartir</span>
     </button>
@@ -29,58 +26,58 @@
 
 <button type="button" id="summary-toggle" aria-expanded="false">Resumen completo <span>⌄</span></button></section><section id="data-status" class="data-status" aria-live="polite"><span>Cargando versión de información…</span></section><div class="drawer-backdrop" id="drawerBackdrop"></div>
 <div class="layout">
-  <div class="atlas-query"><input id="quick-query" type="search" placeholder="Buscar un área de conservación…" aria-label="Buscar área de conservación"><button type="button" class="mtoggle" id="filtersToggle" aria-expanded="false" aria-controls="filtersBody"><span>Filtros · <span id="fcount-m">—</span></span>
+  <div class="atlas-query"><input id="quick-query" type="search" placeholder="Buscar un área…" aria-label="Buscar área de conservación"><button type="button" class="btn" id="find-results" hidden>Ver en el mapa</button><button type="button" class="mtoggle" id="filtersToggle" aria-expanded="false" aria-controls="filtersCol"><span>Filtros <span id="fcount-m">—</span></span>
     <span class="mt-chev">▾</span>
   </button>
-  <label class="atlas-color-label">Colorear por <select id="color-select" aria-label="Colorear por"><option value="ADMIN">Nivel administrativo</option><option value="TIPO">Tipo</option><option value="REGION">Región</option><option value="ZONA">Zona de manejo</option><option value="SUBZONA">Subzona</option><option value="MUNICIPIO">Municipio</option><option value="JIMA">JIMA</option></select></label><button type="button" class="btn" id="quick-reset" title="Restablecer filtros">Restablecer</button><span class="scope-label">Ámbito: Jalisco</span></div><!-- FILTROS -->
-  <div class="col filters" id="filtersCol">
+  <label class="atlas-color-label">Colorear por <select id="color-select" aria-label="Colorear por"><option value="ADMIN">Nivel administrativo</option><option value="TIPO">Tipo</option><option value="REGION">Región</option><option value="ZONA">Zona de manejo</option><option value="SUBZONA">Subzona</option><option value="MUNICIPIO">Municipio</option><option value="JIMA">JIMA</option></select></label><button type="button" class="btn" id="quick-reset" title="Restablecer filtros">Limpiar filtros</button><span class="scope-label">Ámbito: Jalisco</span></div><!-- FILTROS -->
+  <div class="col filters" id="filtersCol" role="dialog" aria-modal="true" aria-label="Filtros">
     <button type="button" class="filter-close" id="close-filters" aria-label="Cerrar filtros">Cerrar ×</button><div class="card">
       <div class="hd"><h2>Filtros</h2><span class="eye" id="fcount">—</span></div>
       <div class="bd filters-body" id="filtersBody">
         <div class="active-chips" id="active-chips"></div>
         <div class="fgroup">
-          <div class="flabel">Búsqueda por nombre</div>
+          <button class="flabel" type="button">Búsqueda por nombre</button>
           <div class="searchwrap">
             <svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="#263238" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
-            <input type="text" id="q" placeholder="Ej. Manantlán, Chapala, Primavera…" autocomplete="off">
+            <input type="text" id="q" placeholder="Ej. Manantlán, Chapala, Primavera…" autocomplete="off" aria-label="Buscar por nombre">
           </div>
         </div>
         <div class="fgroup closed">
-          <div class="flabel">Nivel administrativo</div>
+          <button class="flabel" type="button">Nivel administrativo</button>
           <div class="chips" id="f-admin"></div>
         </div>
         <div class="fgroup closed">
-          <div class="flabel">Tipo de esquema <span class="cnt" id="c-tipo"></span></div>
+          <button class="flabel" type="button">Modalidad de conservación <span class="cnt" id="c-tipo"></span></button>
           <div class="multi" id="f-tipo"></div>
         </div>
         <div class="fgroup closed">
-          <div class="flabel">Región administrativa <span class="cnt" id="c-region"></span></div>
+          <button class="flabel" type="button">Región administrativa <span class="cnt" id="c-region"></span></button>
           <div class="multi" id="f-region"></div>
         </div>
         <div class="fgroup closed">
-          <div class="flabel">Junta intermunicipal (JIMA) <span class="cnt" id="c-jima"></span></div>
+          <button class="flabel" type="button">Junta intermunicipal (JIMA) <span class="cnt" id="c-jima"></span></button>
           <div class="multi" id="f-jima"></div>
         </div>
         <div class="fgroup closed">
-          <div class="flabel">Zona de manejo <span class="cnt" id="c-zona"></span></div>
+          <button class="flabel" type="button">Zona de manejo <span class="cnt" id="c-zona"></span></button>
           <div class="multi" id="f-zona"></div>
         </div>
         <div class="fgroup closed">
-          <div class="flabel">Subzona <span class="cnt" id="c-subzona"></span></div>
+          <button class="flabel" type="button">Subzona <span class="cnt" id="c-subzona"></span></button>
           <div class="minisearch">
             <input type="text" id="mf-subzona" placeholder="Filtrar subzonas…" autocomplete="off">
           </div>
           <div class="multi" id="f-subzona"></div>
         </div>
         <div class="fgroup closed">
-          <div class="flabel">Municipio <span class="cnt" id="c-mun"></span></div>
+          <button class="flabel" type="button">Municipio <span class="cnt" id="c-mun"></span></button>
           <div class="minisearch">
             <input type="text" id="mf-mun" placeholder="Filtrar municipios…" autocomplete="off">
           </div>
           <div class="multi" id="f-mun"></div>
         </div>
         <div class="fgroup closed">
-          <div class="flabel">Superficie (ha) <span class="cnt" id="c-sup"></span></div>
+          <button class="flabel" type="button">Superficie (ha) <span class="cnt" id="c-sup"></span></button>
           <div class="range">
             <div class="vals"><span id="sup-lo">0</span><span id="sup-hi">0</span></div>
             <div class="dual">
@@ -92,7 +89,7 @@
         </div>
         <div class="btnrow">
           <button class="btn" id="reset">Restablecer</button>
-          <button class="btn primary" id="zoomres">Zoom a resultados</button>
+          <button class="btn primary" id="zoomres">Ver en el mapa</button>
         </div>
       </div>
     </div>
@@ -189,7 +186,7 @@
           </div>
         </div>
         <div class="legend" id="legend" title="Leyenda">
-          <div class="lg-hd" id="lg-hd"><span class="lt" id="lg-title">Leyenda</span><span class="lg-chev">▾</span></div>
+          <button class="lg-hd" id="lg-hd"><span class="lt" id="lg-title">Leyenda</span><span class="lg-chev">▾</span></button>
           <div class="lg-body" id="lg-body"></div>
         </div>
         <div class="readout" id="readout"></div>
@@ -206,16 +203,16 @@
     </div>
   </div>
 
-  <section class="analysis-dock"><div class="analysis-left"><nav class="analysis-tabs" aria-label="Análisis de conservación"><button data-context="ADMIN" aria-selected="true">Nivel administrativo</button><button data-context="TIPO" aria-selected="false">Tipo</button><button data-context="REGION" aria-selected="false">Región</button><button data-context="ZONA" aria-selected="false">Zona</button></nav><div class="col charts">
+  <section class="analysis-dock"><div class="analysis-left"><nav class="analysis-tabs" aria-label="Análisis de conservación"><button data-context="ADMIN" aria-pressed="true">Nivel administrativo</button><button data-context="TIPO" aria-pressed="false">Tipo</button><button data-context="REGION" aria-pressed="false">Región</button><button data-context="ZONA" aria-pressed="false">Zona</button><button data-context="SUBZONA" aria-pressed="false">Subzona</button><button data-context="MUNICIPIO" aria-pressed="false">Municipio</button><button data-context="JIMA" aria-pressed="false">JIMA</button></nav><div class="col charts">
     <div class="card" data-context="ADMIN">
       <div class="hd"><h2>Por nivel administrativo</h2>
         <div style="display:flex;align-items:center;gap:8px">
           <div class="metric-toggle" id="mt-admin">
             <button data-m="sup" aria-pressed="true">ha</button><button data-m="cnt">#</button>
           </div>
-          <button class="chart-expand" data-chart="ch-admin" data-title="Por orden de gobierno" title="Expandir gráfica" aria-label="Expandir gráfica">
+          <button class="chart-expand" data-chart="ch-admin" data-title="Por orden de gobierno" title="Expandir gráfica" aria-label="Ver todas las categorías">
             <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
-          </button>
+          <span>Ver todas</span></button>
         </div>
       </div>
       <div class="bd"><div class="chartbox"><canvas id="ch-admin"></canvas></div></div>
@@ -230,10 +227,9 @@
           <div class="metric-toggle" id="mz-zona">
             <button data-m="sup" aria-pressed="true">ha</button><button data-m="cnt">#</button>
           </div>
-          <button class="chart-expand labeled" data-chart="ch-zona" data-title="Zonificación" title="Expandir gráfica" aria-label="Expandir gráfica">
+          <button class="chart-expand labeled" data-chart="ch-zona" data-title="Zonificación" title="Expandir gráfica" aria-label="Ver todas las categorías">
             <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
-            <span>Expandir</span>
-          </button>
+            <span>Ver todas</span></button>
         </div>
       </div>
       <div class="bd"><div class="chartbox tall"><canvas id="ch-zona"></canvas></div>
@@ -244,9 +240,9 @@
       <div class="hd"><h2>Superficie por tipo</h2>
         <div style="display:flex;align-items:center;gap:8px">
           <span class="eye">ha</span>
-          <button class="chart-expand" data-chart="ch-tipo" data-title="Superficie por tipo" title="Expandir gráfica" aria-label="Expandir gráfica">
+          <button class="chart-expand" data-chart="ch-tipo" data-title="Superficie por tipo" title="Expandir gráfica" aria-label="Ver todas las categorías">
             <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
-          </button>
+          <span>Ver todas</span></button>
         </div>
       </div>
       <div class="bd"><div class="chartbox tall"><canvas id="ch-tipo"></canvas></div></div>
@@ -255,9 +251,9 @@
       <div class="hd"><h2>Superficie por región</h2>
         <div style="display:flex;align-items:center;gap:8px">
           <span class="eye">ha</span>
-          <button class="chart-expand" data-chart="ch-region" data-title="Superficie por región" title="Expandir gráfica" aria-label="Expandir gráfica">
+          <button class="chart-expand" data-chart="ch-region" data-title="Superficie por región" title="Expandir gráfica" aria-label="Ver todas las categorías">
             <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
-          </button>
+          <span>Ver todas</span></button>
         </div>
       </div>
       <div class="bd"><div class="chartbox tall"><canvas id="ch-region"></canvas></div>
@@ -265,7 +261,7 @@
       </div>
     </div>
   </div>
-</div><div class="selection-column"><div class="selection-placeholder"><small>LECTURA DEL TERRITORIO</small><h2>Un territorio, varias formas de conservar</h2><p>Selecciona un polígono o una fila del catálogo para consultar su ficha y documentos.</p></div><aside class="info-panel" id="infoPanel" aria-hidden="true">
+</div><div class="selection-column"><div class="selection-placeholder"><small>LECTURA DEL TERRITORIO</small><h2>Ficha del área y documentos</h2><p>Selecciona un polígono en el mapa o una fila del catálogo para consultar el instrumento oficial y descargar la ficha.</p></div><aside class="info-panel" id="infoPanel" aria-hidden="true">
           <div class="ip-hd">
             <span class="ip-eyebrow" id="ip-admin">—</span>
             <button type="button" class="ip-close" id="ip-close" aria-label="Cerrar panel">×</button>
@@ -308,7 +304,7 @@
     </div>
   </div>
 
-  </details><details class="library-details" id="document-library"><summary><strong>Biblioteca técnica de ANP</strong><span>Buscar decretos, ETJ y programas de manejo ↓</span></summary><div class="library-controls"><input id="document-search" type="search" placeholder="Buscar documento o área…" aria-label="Buscar documentos"><select id="document-kind" aria-label="Tipo de instrumento"><option value="">Todos los instrumentos</option><option value="programa_manejo">Programa de manejo</option><option value="etj">Estudio técnico justificativo</option><option value="decreto">Decreto</option><option value="plan_manejo">Plan de manejo</option><option value="reglamento">Reglamento</option><option value="complementario">Instrumentos complementarios</option><option value="otro">Otros instrumentos</option></select></div><div id="library-results" class="document-results" aria-live="polite"></div><p class="library-note">Los documentos públicos verificados se consultan aquí. El repositorio institucional del Excel está disponible en la vista administrativa; los documentos restringidos requieren revisión antes de publicarse.</p></details><!-- GRÁFICAS -->
+  </details><details class="library-details" id="document-library"><summary><strong>Biblioteca técnica de ANP</strong><span>Buscar decretos, ETJ y programas de manejo ↓</span></summary><div class="library-controls"><input id="document-search" type="search" placeholder="Buscar documento o área…" aria-label="Buscar documentos"><select id="document-kind" aria-label="Tipo de instrumento"><option value="">Todos los instrumentos</option><option value="programa_manejo">Programa de manejo</option><option value="etj">Estudio técnico justificativo</option><option value="decreto">Decreto</option><option value="plan_manejo">Plan de manejo</option><option value="reglamento">Reglamento</option><option value="complementario">Instrumentos complementarios</option><option value="otro">Otros instrumentos</option></select></div><div id="library-results" class="document-results" aria-live="polite"></div><p class="library-note">La biblioteca muestra los documentos habilitados para consulta pública.</p></details><!-- GRÁFICAS -->
   </div>
 
 <!-- Modal de gráfica expandida -->
@@ -342,12 +338,19 @@
 <footer>
   <span id="footsrc"><b>SEMADET</b> · Dirección de Áreas Naturales Protegidas y Especies Prioritarias (DANPyEP) · Nivel administrativo del Estado de Jalisco</span>
   <span class="mono">Proyección original UTM 13N (EPSG:32613) → visualización WGS84</span>
-</footer>
-<section class="public-notice portal-notice" aria-label="Alcance de la información"><h2>Alcance de la información</h2><p>El contenido de este portal es exclusivamente informativo y tiene como finalidad facilitar la consulta de información pública. En ningún caso constituye un dictamen técnico o jurídico, autorización, certificación o resolución administrativa, ni sustituye la consulta de los instrumentos oficiales aplicables. La información puede presentar discrepancias y se encuentra en proceso continuo de revisión y actualización.</p><p>Para aclarar dudas sobre la información presentada, comunícate con la Dirección de Áreas Naturales Protegidas y Especies Prioritarias de la Secretaría de Medio Ambiente y Desarrollo Territorial. <a href="mailto:areasnaturales.semadet@jalisco.gob.mx">areasnaturales.semadet@jalisco.gob.mx</a></p></section></div>
+<a class="footer-admin" href="/admin">Administración</a></footer>
+<section class="public-notice portal-notice" aria-label="Alcance de la información"><h2>Alcance de la información</h2><p>El contenido de este portal es exclusivamente informativo y tiene como finalidad facilitar la consulta de información pública. En ningún caso constituye un dictamen técnico o jurídico, autorización, certificación o resolución administrativa, ni sustituye la consulta de los instrumentos oficiales aplicables. La información puede presentar discrepancias y se encuentra en proceso continuo de revisión y actualización.</p><p>Para aclarar dudas sobre la información presentada, comunícate con la Dirección de Áreas Naturales Protegidas y Especies Prioritarias de la Secretaría de Medio Ambiente y Desarrollo Territorial. <a href="mailto:areasnaturales.semadet@jalisco.gob.mx">areasnaturales.semadet@jalisco.gob.mx</a></p><button id="read-notice" class="btn" type="button">Leer aviso de la versión 1</button></section></div>
 
 <script src="/static/vendor/leaflet/leaflet.js"></script>
 <script src="/static/vendor/chart.umd.min.js"></script>
 <script src="/static/vendor/turf.min.js"></script>
-<script src="/static/atlas.js" defer></script>
-<dialog id="document-viewer" aria-labelledby="document-viewer-title"><header><div><h2 id="document-viewer-title">Documento</h2><p id="document-viewer-source"></p></div><button id="close-document-viewer" aria-label="Cerrar documento">Cerrar ×</button></header><iframe id="document-frame" title="Documento PDF" referrerpolicy="no-referrer"></iframe><footer><a id="document-external" target="_blank" rel="noopener noreferrer">Abrir en otra pestaña</a><span>Si el proveedor restringe la vista integrada, utiliza el enlace directo.</span></footer></dialog><div id="atlas-error" role="alert" hidden><h2>No fue posible cargar la información</h2><p id="atlas-error-text"></p><button onclick="location.reload()">Volver a intentar</button></div></body>
+<script src="/static/notice.js" defer></script><script src="/static/atlas.js" defer></script>
+<dialog id="document-viewer" aria-labelledby="document-viewer-title"><header><div><h2 id="document-viewer-title">Documento</h2><p id="document-viewer-source"></p></div><button id="close-document-viewer" aria-label="Cerrar documento">Cerrar ×</button></header><iframe id="document-frame" title="Documento PDF" referrerpolicy="no-referrer"></iframe><footer><a id="document-external" target="_blank" rel="noopener noreferrer">Abrir en otra pestaña</a><span>Si el proveedor restringe la vista integrada, utiliza el enlace directo.</span></footer></dialog><div id="atlas-error" role="alert" hidden><h2>No fue posible cargar la información</h2><p id="atlas-error-text"></p><button onclick="location.reload()">Volver a intentar</button></div><dialog id="aviso" aria-labelledby="aviso-title"><div class="swatch"></div>
+<header><div class="aviso-brand"><img src="/static/semadet.png" alt="">Atlas de conservación de Jalisco</div>
+<button type="button" class="close" aria-label="Cerrar aviso">×</button></header>
+<div class="copy" tabindex="0"><h2 tabindex="-1" id="aviso-title">Alcance de la información</h2><p><strong>Esta es la versión 1 del Atlas de conservación de Jalisco.</strong> Los mapas, las superficies y los datos de las fichas pueden contener errores u omisiones y presentar diferencias con los documentos oficiales. La SEMADET revisa y actualiza esta información de manera continua.</p>
+<p>Este portal tiene fines exclusivamente informativos. No constituye un dictamen técnico o jurídico, una autorización, una certificación ni una resolución administrativa. Para conocer los límites y las disposiciones aplicables a cada área, consulta su decreto, programa de manejo u otros instrumentos oficiales.</p>
+<p class="contact">Para aclarar dudas o reportar errores, escribe a la Dirección de Áreas Naturales Protegidas y Especies Prioritarias de la Secretaría de Medio Ambiente y Desarrollo Territorial.</p>
+<a class="mail" href="mailto:areasnaturales.semadet@jalisco.gob.mx">areasnaturales.semadet@jalisco.gob.mx</a></div>
+<footer>Versión 1<button type="button" class="demo">Entrar al Atlas</button></footer></dialog></body>
 </html>
