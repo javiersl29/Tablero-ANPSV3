@@ -166,3 +166,32 @@ header.top{padding:12px 24px;background:#fff;border-bottom:1px solid var(--line)
 #analysis-panel .card>.hd h2{line-height:1.4}
 @media(min-width:761px){#toggle-analysis{order:0}}
 @media(max-width:390px){#analysis-panel .chart-expand svg{display:none}}
+
+/* Ficha junto al cursor, sin interceptar el clic ni el desplazamiento del mapa. */
+.territory-tip {
+  position:absolute; z-index:740; pointer-events:none;
+  width:min(284px,calc(100% - 12px)); padding:12px 14px;
+  color:var(--ink); background:#fff; text-align:left;
+  border:1px solid #afc4c1; border-radius:6px;
+  box-shadow:0 3px 12px #112e3530;
+  font:400 12px/1.45 Poppins,sans-serif;
+  overflow-wrap:anywhere;
+}
+.territory-tip header{display:flex;align-items:center;gap:10px;padding:0 0 9px;border-bottom:1px solid var(--line)}
+.territory-tip .map-key{flex:none}
+.territory-tip strong{display:block;color:#133e39;font:600 15px/1.28 Montserrat,sans-serif}
+.territory-tip header span{display:block;margin-top:2px;color:var(--ink2)}
+.territory-tip dl,.territory-tip dd{margin:0}
+.territory-tip dl>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:5px;margin-top:6px}
+.territory-tip dt{color:var(--ink2)}
+.territory-tip dd{font-weight:500;font-variant-numeric:tabular-nums}
+.territory-tip p{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line);color:#804015;font-weight:500}
+#lg-body.subzone-key .li{font-size:12px;line-height:1.35;padding:6px 0}
+#lg-body.subzone-key .li+.li{border-top:1px solid #e0e9e7}
+#legend:has(.subzone-key):not(.collapsed){max-width:min(280px,calc(100% - 72px));width:min(280px,calc(100% - 72px))!important}
+@media(max-width:600px){.territory-tip{width:236px;padding:9px 10px;font-size:11px}.territory-tip strong{font-size:13px}.territory-tip dl>div{grid-template-columns:78px minmax(0,1fr)}}
+@media print{.territory-tip{display:none}}
+#lg-body.subzone-key{max-height:min(420px,var(--key-room,32vh))}
+#legend:has(.subzone-key):not(.collapsed){max-width:min(280px,calc(100% - 72px))!important}
+#lg-body .li.under-pointer{background:#e6f1ee;box-shadow:-5px 0 #155d55;color:#133e39}
+#lg-body .map-key{flex-shrink:0}

@@ -96,246 +96,231 @@
   "SUBZONA": {
     "Zona Núcleo": [
       "#005747",
-      0.78,
-      []
+      0.68,
+      [],
+      "grid"
     ],
     "Zona de Amortiguamiento": [
       "#318D80",
-      0.3,
-      [
-        8,
-        3
-      ]
+      0.46,
+      [],
+      "rise"
     ],
     "Protección": [
-      "#83538F",
-      0.57,
-      [
-        5,
-        2,
-        1,
-        2
-      ]
+      "#794793",
+      0.68,
+      [],
+      "dots"
     ],
     "Sin asignar": [
       "#66717A",
-      0.04,
-      [
-        1,
-        4
-      ]
+      0.2,
+      [],
+      "rings"
     ],
     "Aprovechamiento": [
-      "#155D55",
-      0.55,
-      []
+      "#13776B",
+      0.68,
+      [],
+      "rise"
     ],
     "Aprovechamiento Especial": [
-      "#4058A1",
-      0.55,
-      []
+      "#A53359",
+      0.68,
+      [],
+      "cross"
     ],
     "Aprovechamiento Sustenable de los Recusos Naturales": [
-      "#AB501B",
-      0.55,
-      []
+      "#16766C",
+      0.68,
+      [],
+      "vertical"
     ],
     "Aprovechamiento Sustentable": [
-      "#83538F",
-      0.55,
-      []
+      "#277345",
+      0.68,
+      [],
+      "cross"
     ],
     "Aprovechamiento Sustentable de los Agroecosistemas": [
-      "#507533",
-      0.55,
-      []
+      "#C59212",
+      0.68,
+      [],
+      "horizontal"
     ],
     "Aprovechamiento Sustentable de los Recursos Agroecológicos": [
-      "#A53857",
-      0.55,
-      []
+      "#AF8319",
+      0.68,
+      [],
+      "cross"
     ],
     "Aprovechamiento Sustentable de los Recursos Naturales": [
-      "#187795",
-      0.55,
-      []
+      "#087962",
+      0.68,
+      [],
+      "rise"
     ],
     "Aprovechamiento sustentable de agroecosistemas": [
-      "#916819",
-      0.55,
-      []
+      "#B87B14",
+      0.68,
+      [],
+      "fall"
     ],
     "Aprovechamiento sustentable de los recursos naturales": [
-      "#6657A1",
-      0.55,
-      []
+      "#146E49",
+      0.68,
+      [],
+      "grid"
     ],
     "Asentamientos Humanos Consolidados": [
-      "#396579",
-      0.55,
-      []
+      "#994131",
+      0.68,
+      [],
+      "grid"
     ],
     "Asentamientos Humanos I": [
-      "#718134",
-      0.55,
-      []
+      "#DB872B",
+      0.68,
+      [],
+      "vertical"
     ],
     "Asentamientos Humanos II": [
-      "#984664",
-      0.55,
-      []
+      "#A62856",
+      0.68,
+      [],
+      "fall"
     ],
     "Recuperación": [
-      "#327E71",
-      0.55,
-      []
+      "#C35424",
+      0.68,
+      [],
+      "fall"
     ],
     "Restauración": [
-      "#B25237",
-      0.55,
-      []
+      "#BD5123",
+      0.68,
+      [],
+      "fall"
     ],
     "Subsona de amortiguamiento": [
-      "#376CB4",
-      0.55,
-      []
+      "#318D80",
+      0.68,
+      [],
+      "horizontal"
     ],
     "Subzona Uso Publico": [
-      "#635D33",
-      0.55,
-      []
+      "#246EA9",
+      0.68,
+      [],
+      "rise"
     ],
     "Subzona de Infraestructura": [
-      "#803751",
-      0.55,
-      []
+      "#B94827",
+      0.68,
+      [],
+      "cross"
     ],
     "Subzona de Preservacion (Proteccion)": [
-      "#30623C",
-      0.55,
-      []
+      "#683F94",
+      0.68,
+      [],
+      "horizontal"
     ],
     "Subzona de Protección": [
-      "#87653F",
-      0.55,
-      []
+      "#713F83",
+      0.68,
+      [],
+      "grid"
     ],
     "Subzona de uso público": [
-      "#556E87",
-      0.55,
-      []
+      "#246EA9",
+      0.68,
+      [],
+      "dots"
     ],
     "Uso Público": [
-      "#155D55",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#1967BD",
+      0.68,
+      [],
+      "vertical"
     ],
     "Uso Restringido": [
-      "#4058A1",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#284A8B",
+      0.68,
+      [],
+      "horizontal"
     ],
     "Uso Tradicional": [
-      "#AB501B",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#BE8210",
+      0.68,
+      [],
+      "vertical"
     ],
     "Zona de Conservación": [
-      "#83538F",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#62428E",
+      0.68,
+      [],
+      "dots"
     ],
     "Zona de Restauración": [
-      "#507533",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#C75221",
+      0.68,
+      [],
+      "vertical"
     ],
     "Zona de Uso Público": [
-      "#A53857",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#2865B0",
+      0.68,
+      [],
+      "horizontal"
     ],
     "Zona de infraestructura": [
-      "#187795",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#A72C54",
+      0.68,
+      [],
+      "grid"
     ],
     "Zona de protección": [
-      "#916819",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#653F97",
+      0.68,
+      [],
+      "dots"
     ],
     "Zona de restauracion": [
-      "#6657A1",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#C76C16",
+      0.68,
+      [],
+      "fall"
     ],
     "Zona de uso publico": [
-      "#396579",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#1F66BF",
+      0.68,
+      [],
+      "vertical"
     ],
     "Zonas de protección hidrológica municipal": [
-      "#718134",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#164869",
+      0.68,
+      [],
+      "horizontal"
     ],
     "Área Natural Protegida": [
-      "#984664",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#644D8C",
+      0.68,
+      [],
+      "cross"
     ],
     "Área Urbana": [
-      "#327E71",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#AA3D21",
+      0.68,
+      [],
+      "grid"
     ],
     "Área de Amortiguamiento": [
-      "#B25237",
-      0.55,
-      [
-        6,
-        3
-      ]
+      "#92811D",
+      0.68,
+      [],
+      "cross"
     ]
   }
 }

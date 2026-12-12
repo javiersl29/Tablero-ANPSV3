@@ -147,7 +147,7 @@ Object.entries(baseLayers).forEach(([nombre,lyr])=>{
     },5000);
   });
 });
-const readout=document.getElementById('readout');
+
 
 function styleFor(p,hover){
   const c=COLORS[colorBy][p[colorBy]]||'#777';const dark=isDark();
@@ -156,24 +156,7 @@ function styleFor(p,hover){
     fillColor:c,fillOpacity:fo,opacity:dark?.95:.9};
 }
 function styleAll(){map.getContainer().classList.toggle("topographic",curBase==="Topográfico");if(layer)layer.eachLayer(l=>l.setStyle(styleFor(l.feature.properties,false)));}
-function drawMap(feats){
-  if(layer) map.removeLayer(layer);
-  layer=L.geoJSON({type:'FeatureCollection',features:feats},{
-    style:f=>styleFor(f.properties,false),
-    onEachFeature:(f,lyr)=>{
-      const p=f.properties;
-      lyr.on('mouseover',(e)=>{lyr.setStyle(styleFor(p,true));lyr.bringToFront();
-        readout.style.display='block';
-        const n=e&&e.latlng?overlapsAt(e.latlng).length:1;
-        readout.innerHTML=`<b>${escapeHTML(p.NOM_ANP)}</b><br>${escapeHTML(p.TIPO)} · ${fmtHa(p.SUPERFICIE)} ha`+
-          (n>1?`<br><span class="ro-overlap"><b>${n}</b> registros superpuestos · clic para elegir</span>`:'');});
-      lyr.on('mouseout',()=>{lyr.setStyle(styleFor(p,false));readout.style.display='none';});
-      lyr.on('click',(e)=>handlePolygonClick(e,p,lyr));
-    }
-  });
-  if(anpVisible) layer.addTo(map);
-}
-
+let drawMap;
 /* ---------- selector de traslapes (esquemas superpuestos) ---------- */
 /* Devuelve los features filtrados cuya geometría contiene al punto dado. */
 function overlapsAt(latlng){
@@ -211,10 +194,10 @@ function showPicker(latlng,feats,cp){
       `<span class="op-info"><span class="op-name">${escapeHTML(p.NOM_ANP)}</span>`+
       `<span class="op-meta">${escapeHTML(p.TIPO)} · <span class="mono">${fmtHa(p.SUPERFICIE)} ha</span></span></span>`+
       `<span class="op-goto">▸</span>`;
-    const lyr=layerForFid(p.fid);
+    const lyr=layer.getLayers().find(candidate=>candidate.feature===f) || layerForFid(p.fid);
     row.onmouseenter=()=>{ if(lyr){ lyr.setStyle(styleFor(p,true)); lyr.bringToFront(); opHi.push({l:lyr,p}); } };
     row.onmouseleave=()=>{ if(lyr){ lyr.setStyle(styleFor(p,false)); opHi=opHi.filter(h=>h.l!==lyr); } };
-    row.onclick=ev=>{ ev.stopPropagation(); closePicker(); if(lyr) openPopup(p,lyr); };
+    row.onclick=ev=>{ ev.stopPropagation(); closePicker(); openPopup(p,lyr); };
     opBody.appendChild(row);
   });
   opEl.classList.add('open'); opEl.setAttribute('aria-hidden','false');
@@ -513,6 +496,7 @@ function positionLegendUnderLayers(){
   const maxTop=Math.max(8, wrapRect.height - 48);
   if(top>maxTop) top=maxTop;
   lg.style.top=top+'px';
+  lg.style.setProperty('--key-room', Math.max(82, wrapRect.height-top-105)+'px');
   lg.style.right=getComputedStyle(lp).right || (window.innerWidth<=768?'8px':'12px');
   lg.style.left='auto';
   lg.style.bottom='auto';
@@ -990,7 +974,7 @@ function setMeasureBarFinished(){
   const b=document.getElementById('mt-measure-analyze');
   if(b) b.disabled=!lastMeasure;
 }
-function setMeasureMode(mode){ closePicker();
+function setMeasureMode(mode){ closePicker();if(window.AtlasApp)clearTerritoryTip();
   if(measureMode===mode){ stopMeasure(); return; }
   stopMeasure();
   /* limpiar el dibujo previo al entrar/cambiar de modo */
@@ -1894,7 +1878,7 @@ buildMulti('JIMA','jima','f-jima','c-jima');
 buildMulti('ZONA','zona','f-zona','c-zona');
 buildMulti('SUBZONA','subzona','f-subzona','c-subzona');
 buildMulti('MUNICIPIO','mun','f-mun','c-mun');
-updateLegend();updRangeUI();apply();
+updRangeUI();
 /* Local application integration: preserve legacy tools, enhance layout/documents. */
 let activeContext='ADMIN',selectedProperties=null,atlasMetric='sup',mapView='general';
 const GENERAL_GEO=await requestJSON('/api/areas/general');
@@ -1943,7 +1927,7 @@ function clearCriteria() {
   else map.fitBounds(munLayer.getBounds(),{padding:[30,30]});
   if(location.hash.startsWith('#vista='))history.replaceState(null,'',location.pathname);
 }
-function restoreAtlas(){if(location.hash.startsWith('#vista='))history.replaceState(null,'',location.pathname);clearTimeout(queryTimer);isolatedAreaId=null;mapView='general';activeContext='ADMIN';colorBy='ADMIN';zonaLevel='ZONA';tPage=0;document.getElementById('color-select').value='ADMIN';document.querySelectorAll('.analysis-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.context==='ADMIN')));closePicker();map.closePopup();readout.style.display='none';originalFilterReset();updateLegend();refreshMapModes();setDrawer(false);requestAnimationFrame(()=>{refreshMapSize();map.fitBounds(munLayer.getBounds(),{padding:[32,32]});});}
+function restoreAtlas(){if(location.hash.startsWith('#vista='))history.replaceState(null,'',location.pathname);clearTimeout(queryTimer);isolatedAreaId=null;mapView='general';activeContext='ADMIN';colorBy='ADMIN';zonaLevel='ZONA';tPage=0;document.getElementById('color-select').value='ADMIN';document.querySelectorAll('.analysis-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.context==='ADMIN')));closePicker();map.closePopup();clearTerritoryTip();originalFilterReset();updateLegend();refreshMapModes();setDrawer(false);requestAnimationFrame(()=>{refreshMapSize();map.fitBounds(munLayer.getBounds(),{padding:[32,32]});});}
 document.getElementById('all-areas').onclick=restoreAtlas;
 document.getElementById('reset').onclick=clearCriteria;document.getElementById('reset').textContent='Limpiar filtros';
 document.getElementById('quick-reset').onclick=clearCriteria;
@@ -2092,8 +2076,8 @@ function symbolFor(label) {
 }
 styleFor = function(p,hover) {
   const [color,opacity,dash] = symbolFor(p[colorBy]);
-  const weight = colorBy === 'ADMIN' && p.ADMIN === 'Municipal' ? 2.4 : 1.8;
-  return {color:hover?'#14282E':color, fillColor:color, weight:hover?weight+1.5:weight,
+  const weight = colorBy === 'SUBZONA' ? 1.25 : colorBy === 'ADMIN' && p.ADMIN === 'Municipal' ? 2.4 : 1.8;
+  return {color:hover?'#14282E':color, fillColor:surfacePaint(p[colorBy],color), weight:hover?weight+1.5:weight,
     fillOpacity:Math.min(1,opacity*(anpOpacity/.55)*(hover?1.35:1)),opacity:1,dashArray:dash.join(' ') || null};
 };
 updateLegend = function() {
@@ -2105,12 +2089,13 @@ updateLegend = function() {
   if (known.length < labels.size) known.push('Área con múltiples valores');
   if (['MUNICIPIO','JIMA'].includes(colorBy)) known.sort((a,b)=>a.localeCompare(b,'es'));
   legend.replaceChildren();
+  legend.scrollTop=0;
+  legend.classList.toggle('subzone-key', colorBy==='SUBZONA');
   for (const name of known) {
-    const [color,opacity,dash] = symbolFor(name);
     const actionable = ['MUNICIPIO','JIMA'].includes(colorBy) && labels.has(name);
     const row = document.createElement(actionable?'button':'div');
     row.className='li';
-    row.innerHTML='<svg width="31" height="18" aria-hidden="true"><rect x="1" y="2" width="29" height="14" fill="'+color+'" fill-opacity="'+opacity+'" stroke="'+color+'" stroke-width="2" stroke-dasharray="'+(dash.join(' ')||'none')+'"/></svg>'+escapeHTML(name);
+    row.innerHTML=mapSwatch(name)+escapeHTML(name);
     if (actionable) {
       row.title = 'Filtrar por '+name;
       const group = state[stateKeys[colorBy]];
@@ -2127,9 +2112,185 @@ updateLegend = function() {
 };
 
 /* General contours hide internal fragment borders; detail always uses the whole selected area. */
+/* Shared interior symbols. SVG tiles are in screen pixels so their spacing
+   stays legible across map scales. Paths keep the original polygon geometry. */
+const textureMarks = {
+  rise: '<path d="M-1 1L1 -1M-1 11L11 -1M9 11L11 9"/>',
+  fall: '<path d="M-1 9L1 11M-1 -1L11 11M9 -1L11 1"/>',
+  dots: '<circle cx="5" cy="5" r="1.65" stroke="none" fill="white"/>',
+  grid: '<path d="M5 0V10M0 5H10"/>',
+  horizontal: '<path d="M0 5H10"/>',
+  vertical: '<path d="M5 0V10"/>',
+  cross: '<path d="M2.5 2.5L7.5 7.5M2.5 7.5L7.5 2.5"/>',
+  rings: '<circle cx="5" cy="5" r="2.4" stroke="#35434F"/>'
+};
+const subzoneFills = new Map();
+const tileSVG = document.createElementNS('http://www.w3.org/2000/svg','svg');
+tileSVG.setAttribute('width', '0');
+tileSVG.setAttribute('height', '0');
+tileSVG.setAttribute('aria-hidden','true');
+tileSVG.style.position='absolute';
+const defs = document.createElementNS(tileSVG.namespaceURI, 'defs');
+tileSVG.append(defs);
+document.body.append(tileSVG);
+for (const [label,[color,,,texture]] of Object.entries(SYMBOLS.SUBZONA)) {
+  if (!textureMarks[texture]) continue;
+  const pattern = document.createElementNS(tileSVG.namespaceURI,'pattern');
+  pattern.id = 'subzone-fill-'+subzoneFills.size;
+  pattern.setAttribute('patternUnits','userSpaceOnUse');
+  pattern.setAttribute('width','10');
+  pattern.setAttribute('height','10');
+  pattern.innerHTML = '<rect width="10" height="10" fill="'+color+'"/>'+
+    '<g stroke="white" stroke-width="1.45" fill="none" opacity=".89">'+textureMarks[texture]+'</g>';
+  defs.append(pattern);
+  subzoneFills.set(label,'url(#'+pattern.id+')');
+}
+function surfacePaint(label, color) {
+  return colorBy==='SUBZONA' ? subzoneFills.get(label) || color : color;
+}
+function mapSwatch(label) {
+  const [color,opacity,dash] = symbolFor(label);
+  const texture = colorBy==='SUBZONA';
+  const width = texture ? 41 : 31;
+  const height = texture ? 26 : 18;
+  return '<svg class="map-key" width="'+width+'" height="'+height+'" aria-hidden="true">'+
+    '<rect x="1" y="1" width="'+(width-2)+'" height="'+(height-2)+'" rx="1" fill="'+surfacePaint(label,color)+
+    '" fill-opacity="'+opacity+'" stroke="'+color+'" stroke-width="'+(texture?1:2)+
+    '" stroke-dasharray="'+(dash.join(' ')||'none')+'"/></svg>';
+}
+
+/* One non-interactive card for the polygon under the pointer. */
+const territoryTip = document.createElement('aside');
+territoryTip.className='territory-tip';
+territoryTip.hidden=true;
+territoryTip.setAttribute('role','tooltip');
+document.getElementById('readout').replaceWith(territoryTip);
+let hovered=null, tipPoint=null, frameId=0, nearby=[], currentKey=null;
+const areaNumber = new Intl.NumberFormat('es-MX',{maximumFractionDigits:2});
+function clearTerritoryTip() {
+  if(frameId) cancelAnimationFrame(frameId);
+  frameId=0;
+  territoryTip.hidden=true;
+  if(hovered) hovered.setStyle(styleFor(hovered.feature.properties,false));
+  currentKey?.classList.remove('under-pointer');
+  currentKey=null;
+  hovered=null;
+  nearby=[];
+}
+function tipContent(p) {
+  const municipalities=String(p.MUNICIPIO || 'Sin asignar').split(' · ');
+  const municipality=municipalities.slice(0,2).join(', ')+(municipalities.length>2?' y '+(municipalities.length-2)+' más':'');
+  const field = (title,value) => '<div><dt>'+title+'</dt><dd>'+escapeHTML(value||'Sin asignar')+'</dd></div>';
+  const fields = mapView==='general'
+    ? field('Modalidad',p.TIPO)+(colorBy==='REGION'||colorBy==='JIMA'?field(contextNames[colorBy],p[colorBy]):'')
+    : (mapView==='subzones'?field('Subzona',p.SUBZONA):'')+field('Zona',p.ZONA);
+  const area = p.coverage_ha ?? p.SUPERFICIE;
+  return '<header>'+mapSwatch(p[colorBy])+'<div><strong>'+escapeHTML(p.NOM_ANP)+'</strong>'+
+    '<span>'+escapeHTML(p.ADMIN || 'Sin asignar')+'</span></div></header><dl>'+fields+
+    field(municipalities.length===1?'Municipio':'Municipios',municipality)+
+    (Number.isFinite(area)?field(p.coverage_ha!=null?'Cobertura SIG':'Superficie SIG',areaNumber.format(area)+' ha'):'')+
+    '</dl><p hidden></p>';
+}
+function placeTerritoryTip() {
+  frameId=0;
+  if (!hovered || !tipPoint) return;
+  const {x,y}=tipPoint, size=map.getSize();
+  if(nearby.length) {
+    const ll=map.containerPointToLatLng(tipPoint);
+    const point=turf.point([ll.lng,ll.lat]);
+    const extra=new Set();
+    for(const item of nearby) {
+      if(item.territoryBounds.contains(ll) && turf.booleanPointInPolygon(point,item.feature))
+        extra.add(item.feature.properties.area_id);
+    }
+    const note=territoryTip.querySelector('p');
+    if(note.hidden===!!extra.size) note.hidden=!extra.size;
+    if(extra.size && note.dataset.count!==String(extra.size)) { note.dataset.count=String(extra.size);note.textContent=(extra.size+1)+' áreas superpuestas · Haz clic para elegir'; }
+  }
+  const w=territoryTip.offsetWidth,h=territoryTip.offsetHeight;
+  const left = x+w+22 <= size.x ? x+16 : x-w-16;
+  const top = y+h+22 <= size.y ? y+14 : y-h-14;
+  territoryTip.style.left=Math.max(6,Math.min(size.x-w-6,left))+'px';
+  territoryTip.style.top=Math.max(6,Math.min(size.y-h-6,top))+'px';
+}
+function inspectPolygon(item,e) {
+  if(measureMode || opEl.classList.contains('open') || e.originalEvent?.buttons ||
+     e.originalEvent?.pointerType==='touch' || e.originalEvent?.sourceCapabilities?.firesTouchEvents ||
+     (!hovered && document.querySelector('dialog[open]'))) return;
+  tipPoint=e.containerPoint;
+  if(!tipPoint) return;
+  if(hovered!==item) {
+    clearTerritoryTip();
+    hovered=item;
+    const p=item.feature.properties;
+    const legend=document.getElementById('lg-body');
+    currentKey=[...legend.children].find(row=>row.textContent===p[colorBy]);
+    if(currentKey && legend.clientHeight) {
+      currentKey.classList.add('under-pointer');
+      const row=currentKey.getBoundingClientRect(), box=legend.getBoundingClientRect();
+      if(row.top<box.top || row.bottom>box.bottom) legend.scrollTop+=row.top-box.top-(box.height-row.height)/2;
+    }
+    const bounds=item.territoryBounds;
+    nearby=layer.getLayers().filter(other=>other.feature.properties.area_id!==p.area_id && bounds.intersects(other.territoryBounds));
+    item.setStyle(styleFor(p,true));
+    territoryTip.innerHTML=tipContent(p);
+    territoryTip.hidden=false;
+    placeTerritoryTip();
+  } else if(!frameId) frameId=requestAnimationFrame(placeTerritoryTip);
+}
+map.on('zoomstart movestart click',clearTerritoryTip);
+map.getContainer().addEventListener('mouseleave',clearTerritoryTip);
+window.addEventListener('blur',clearTerritoryTip);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clearTerritoryTip()});
+document.getElementById('lp-anp').addEventListener('change',clearTerritoryTip);
+function addTerritoryPolygon(f) {
+  const p=f.properties;
+  const style=styleFor(p,false);
+  const fill=L.geoJSON(f,{smoothFactor:0,style:{...style,stroke:!f.display_outline}});
+  const outline=f.display_outline ? L.geoJSON({type:'Feature',properties:p,geometry:f.display_outline},
+    {interactive:false,smoothFactor:0,style:{...style,fill:false}}) : null;
+  const item=L.featureGroup(outline?[fill,outline]:[fill]);
+  item.feature=f;
+  item.territoryBounds=fill.getBounds();
+  item.on('mouseover mousemove',e=>inspectPolygon(item,e));
+  item.on('mouseout',()=>{if(hovered===item)clearTerritoryTip()});
+  item.on('click',e=>{
+    if(measureMode) return;
+    clearTerritoryTip();
+    const point=turf.point([e.latlng.lng,e.latlng.lat]);
+    const hits=new Map();
+    for(const candidate of layer.getLayers()) {
+      if(candidate.territoryBounds.contains(e.latlng) && turf.booleanPointInPolygon(point,candidate.feature))
+        hits.set(candidate.feature.properties.area_id,candidate.feature);
+    }
+    if(hits.size>1) showPicker(e.latlng,[...hits.values()],e.containerPoint);
+    else {
+      openPopup(p);
+      if(isolatedAreaId || new Set(layer.getLayers().map(l=>l.feature.properties.area_id)).size===1)
+        showObjectPopup(p,e.latlng);
+    }
+  });
+  layer.addLayer(item);
+}
+
+
 const areaDetailCache=new Map();
-drawMap=function(feats){const detailScope=isolatedAreaId||'all',detailKey=detailScope+':'+mapView;if(mapView!=='general'&&!areaDetailCache.has(detailKey)){areaDetailCache.set(detailKey,null);requestJSON(isolatedAreaId?'/api/areas/'+encodeURIComponent(isolatedAreaId)+'/geometry.geojson?view='+mapView:'/api/areas/detail?view='+mapView).then(data=>{areaDetailCache.set(detailKey,data.features);if((isolatedAreaId||'all')+':'+mapView===detailKey)drawMap(filtered());}).catch(()=>{areaDetailCache.delete(detailKey);showToast('No fue posible preparar la vista detallada.');});}if(layer)map.removeLayer(layer);const ids=new Set(feats.map(f=>f.properties.area_id));const byRecord = ['MUNICIPIO','JIMA','REGION'].includes(colorBy) || (mapView!=='general' && feats.length< F.length && (state.zona.size || state.subzona.size || state.mun.size || state.region.size ||state.jima.size ||state.supMin>supExtent[0] || state.supMax<supExtent[1]));
-const displayed=byRecord?feats:mapView==='general'?GENERAL_GEO.features.filter(f=>ids.has(f.properties.area_id)):(areaDetailCache.get(detailKey)||F).filter(f=>ids.has(f.properties.area_id)&&(!isolatedAreaId||f.properties.area_id===isolatedAreaId));layer=L.featureGroup();for(const f of displayed){const style=styleFor(f.properties,false),fill=L.geoJSON(f,{smoothFactor:0,style:{...style,stroke:!f.display_outline}}),outline=f.display_outline?L.geoJSON({type:'Feature',properties:f.properties,geometry:f.display_outline},{interactive:false,smoothFactor:0,style:{...style,fill:false}}):null;const l=L.featureGroup(outline?[fill,outline]:[fill]);l.feature=f;l.on('mouseover',()=>{l.setStyle(styleFor(f.properties,true));readout.style.display='block';readout.textContent=f.properties.NOM_ANP});l.on('mouseout',()=>{l.setStyle(styleFor(f.properties,false));readout.style.display='none'});l.on('click',e=>{if(measureMode)return;const hits=mapView==='general'&&!byRecord?GENERAL_GEO.features.filter(g=>ids.has(g.properties.area_id)&&turf.booleanPointInPolygon(turf.point([e.latlng.lng,e.latlng.lat]),g)):overlapsAt(e.latlng);const unique=[...new Map(hits.map(h=>[h.properties.area_id,h])).values()];if(unique.length>1)showPicker(e.latlng,unique,e.containerPoint);else{openPopup(f.properties);if(isolatedAreaId||ids.size===1)showObjectPopup(f.properties,e.latlng);}});layer.addLayer(l);}if(anpVisible)layer.addTo(map);updateLegend();};
+drawMap=function(feats){clearTerritoryTip();closePicker();const detailScope=isolatedAreaId||'all',detailKey=detailScope+':'+mapView;if(mapView!=='general'&&!areaDetailCache.has(detailKey)){areaDetailCache.set(detailKey,null);requestJSON(isolatedAreaId?'/api/areas/'+encodeURIComponent(isolatedAreaId)+'/geometry.geojson?view='+mapView:'/api/areas/detail?view='+mapView).then(data=>{areaDetailCache.set(detailKey,data.features);if((isolatedAreaId||'all')+':'+mapView===detailKey) {
+  const point = hovered && tipPoint;
+  drawMap(filtered());
+  if(point && anpVisible) {
+    const pos = map.containerPointToLatLng(point);
+    const pt = turf.point([pos.lng,pos.lat]);
+    const match = layer.getLayers().reverse().find(l=>l.territoryBounds.contains(pos) && turf.booleanPointInPolygon(pt,l.feature));
+    if(match)inspectPolygon(match,{containerPoint:point});
+  }
+}}).catch(()=>{areaDetailCache.delete(detailKey);showToast('No fue posible preparar la vista detallada.');});}if(layer)map.removeLayer(layer);const ids=new Set(feats.map(f=>f.properties.area_id));const byRecord = ['MUNICIPIO','JIMA','REGION'].includes(colorBy) || (mapView!=='general' && feats.length< F.length && (state.zona.size || state.subzona.size || state.mun.size || state.region.size ||state.jima.size ||state.supMin>supExtent[0] || state.supMax<supExtent[1]));
+const displayed=byRecord?feats:mapView==='general'?GENERAL_GEO.features.filter(f=>ids.has(f.properties.area_id)):(areaDetailCache.get(detailKey)||F).filter(f=>ids.has(f.properties.area_id)&&(!isolatedAreaId||f.properties.area_id===isolatedAreaId));
+  layer=L.featureGroup();
+  for(const feature of displayed) addTerritoryPolygon(feature);
+  if(anpVisible)layer.addTo(map);
+  updateLegend();
+};
 function showObjectPopup(p,latlng){const concise=value=>{const text=String(value||'Sin asignar');return text.length>150?text.slice(0,147)+'…':text;};const row=(label,value)=>'<div class="object-popup-row"><span>'+escapeHTML(label)+'</span><b>'+escapeHTML(concise(value))+'</b></div>';const surface=Number(p.coverage_ha??p.SUPERFICIE);const html='<article class="object-popup"><small>'+escapeHTML(mapView==='general'?'POLÍGONO GENERAL':mapView==='zoning'?'ZONA SELECCIONADA':'SUBZONA SELECCIONADA')+'</small><h3>'+escapeHTML(p.NOM_ANP)+'</h3>'+row('Modalidad',p.TIPO)+row('Nivel administrativo',p.ADMIN)+row('Municipios',p.MUNICIPIO)+(mapView!=='general'?row('Zona',p.ZONA):'')+(mapView==='subzones'?row('Subzona',p.SUBZONA):'')+row(p.coverage_ha!=null?'Superficie cartográfica':'Superficie de referencia',Number.isFinite(surface)?surface.toLocaleString('es-MX',{maximumFractionDigits:2})+' ha':'No disponible')+'<p>Consulta el detalle y los documentos en la ficha del ANP.</p></article>';L.popup({className:'atlas-object-popup',maxWidth:350,minWidth:235,autoPan:true}).setLatLng(latlng).setContent(html).openOn(map);}
 const legacyApply=apply;
 apply=function(){legacyApply();syncFilters();document.getElementById('quick-query').value=state.q;renderCompactChart();refreshMapModes();if(selectedProperties)renderSelection(selectedProperties)};
@@ -2144,7 +2305,7 @@ function renderSelection(p){const fs=F.filter(f=>f.properties.area_id===p.area_i
  document.getElementById('ip-isolate').textContent=isolatedAreaId===p.area_id?'Salir del aislamiento':'Aislar ANP';document.getElementById('ip-isolate').onclick=()=>{if(isolatedAreaId===p.area_id)restoreAtlas();else isolateSelection();sheetDialog.close()};document.getElementById('ip-zoom').onclick=()=>{map.fitBounds(L.geoJSON({type:'FeatureCollection',features:fs}).getBounds(),{padding:[35,35],maxZoom:14});sheetDialog.close()};const pdf=document.getElementById('ip-pdf');pdf.href='/api/areas/'+encodeURIComponent(p.area_id)+'/sheet.pdf?view='+mapView;pdf.setAttribute('download','');
  analysis.hidden=false;analysisToggle.setAttribute('aria-expanded','true');reopen.hidden=false;reopen.textContent='Consultar ficha · '+p.NOM_ANP;if(isolatedAreaId===p.area_id){const gpkg=document.createElement('a');gpkg.id='ip-gpkg';gpkg.className='btn primary';gpkg.href='/api/areas/'+encodeURIComponent(p.area_id)+'/layer.gpkg';gpkg.setAttribute('download','');gpkg.textContent='Descargar GeoPackage';gpkg.title='Registros completos de esta ANP en el ámbito Jalisco, con zonas y subzonas y geometrías de origen';foot.append(gpkg)}loadAreaDetails(p.area_id,body);loadAreaDocuments(p.area_id,body.querySelector('.area-documents-results'));refreshMapModes();
 }
-showInfoPanel=function(p){const raw=F.find(f=>f.properties.area_id===p.area_id);selectedProperties=raw?.properties||p;renderSelection(selectedProperties);if(!sheetDialog.open)sheetDialog.showModal()};
+showInfoPanel=function(p){clearTerritoryTip();const raw=F.find(f=>f.properties.area_id===p.area_id);selectedProperties=raw?.properties||p;renderSelection(selectedProperties);if(!sheetDialog.open)sheetDialog.showModal()};
 async function loadAreaDetails(id,body){try{const [d,docs]=await Promise.all([requestJSON('/api/areas/'+encodeURIComponent(id)+(documentSession.authenticated?'?include_private=1':'')),requestJSON(documentEndpoint+'?area_id='+encodeURIComponent(id))]);if(!body.isConnected||selectedProperties?.area_id!==id)return;const legal=d.decree||{},source=(docs.documents||[]).find(x=>x.id===legal.source_document_id),verified=legal.verified===true,repository=legal.official_repository===true,available=verified||repository;const target=body.querySelector('.official-summary');target.innerHTML='<h3>Información del instrumento oficial</h3>'+areaRow('Fuente',verified?'Documento fuente cotejado':repository?'Base oficial facilitada · Repositorio ANPs 30 x 30':'Pendiente de cotejo documental')+areaRow('Denominación oficial',legal.official_name||d.area.name)+areaRow('Categoría',legal.category||'No disponible')+areaRow('Nivel administrativo',legal.administrative_level||'No disponible')+areaRow('Superficie del instrumento',available&&legal.surface_ha!=null?Number(legal.surface_ha).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:6})+' ha':'Pendiente de validación')+areaRow('Municipios del instrumento',available&&legal.municipalities?legal.municipalities:'Pendiente de captura y validación')+areaRow('Publicación / instrumento',legal.instrument||'No disponible')+areaRow('Fecha de referencia',officialDate(legal.date)||'No disponible')+areaRow('Vigencia registrada',legal.validity||'No disponible')+'<p class="scope-note">'+(available?'Superficie y municipios del instrumento según la fuente indicada. Pueden abarcar otras entidades; no se limitan al cálculo cartográfico de Jalisco.':'Sin datos del instrumento capturados; no se sustituyen por cálculos de la capa.')+'</p>';
  if(!available&&legal.surface_ha!=null){const reference=document.createElement('p');reference.className='scope-note';reference.textContent='Superficie de referencia del repositorio, sin validar: '+Number(legal.surface_ha).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:6})+' ha.';target.append(reference)}
  if(legal.instrument_correction_source){const correction=document.createElement('a');correction.className='source-link';correction.textContent='Consultar la referencia oficial del instrumento';correction.href=safeDocumentURL(legal.instrument_correction_source)||'#';correction.target='_blank';correction.rel='noopener noreferrer';target.append(correction)}
@@ -2179,7 +2340,7 @@ function mountAnalysisDocuments(){
  const actions=umBody.querySelector('.upload-actions');if(actions)actions.after(section);else umBody.append(section);
 }
 window.AtlasApp={getState:()=>({count:filtered().length,stats:STATS,source:sourceName,context:activeContext,mapView,isolatedArea:isolatedAreaId,mapZoom:map.getZoom(),baseMap:curBase,selectedArea:selectedProperties?.area_id||null,displayedCount:layer?.getLayers().length||0}),selectFeature:fid=>{const f=F.find(f=>f.properties.fid==fid);if(f)openPopup(f.properties)},getAreas:()=>CATALOG.areas};
-renderCompactChart();refreshMapModes();drawMap(filtered());document.getElementById('atlas-loading').hidden=true;
+apply();document.getElementById('atlas-loading').hidden=true;
 const fromSharedLink = restoreLink();
 setTimeout(()=>{refreshMapSize();if(!fromSharedLink&&!selectedProperties&&!isolatedAreaId&&!state.q)map.fitBounds(munLayer.getBounds(),{padding:[32,32]})},100);
 

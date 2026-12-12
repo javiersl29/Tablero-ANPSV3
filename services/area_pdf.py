@@ -26,10 +26,78 @@ for face in ['Montserrat-SemiBold', 'Poppins-Regular']:
 
 def symbol(view, name):
     key = {'general': 'ADMIN', 'zoning': 'ZONA', 'subzones': 'SUBZONA'}[view]
-    value, opacity, dash = SYMBOLS[key].get(name, SYMBOLS['fallback'])
+    value, opacity, dash = SYMBOLS[key].get(name, SYMBOLS['fallback'])[:3]
     stroke = colors.HexColor(value)
     fill = colors.Color(*(1 - (1 - c) * opacity for c in stroke.rgb()))
     return fill, stroke, [n * .55 for n in dash]
+
+
+def texture_for(view, label):
+    if view == 'subzones':
+        entry = SYMBOLS['SUBZONA'].get(label, ())
+        if len(entry) > 3:
+            return entry[3]
+    return None
+
+
+def paint_texture(c, clip, bounds, texture):
+    """Draw in page units, preserving polygon holes and the scale of the key."""
+    if not texture:
+        return
+    x0, y0, x1, y1 = bounds
+    c.saveState()
+    c.clipPath(clip, stroke=0, fill=0, fillMode=0)
+    c.setDash([])
+    c.setLineWidth(.75)
+    c.setStrokeColor(colors.white)
+    c.setFillColor(colors.white)
+    step = 6
+    if texture in ('rise', 'fall'):
+        height = y1 - y0
+        for x in range(int(x0-height)-step, int(x1)+step, step):
+            if texture == 'rise':
+                c.line(x, y0, x+height, y1)
+            else:
+                c.line(x, y1, x+height, y0)
+    elif texture in ('horizontal', 'vertical', 'grid'):
+        if texture != 'horizontal':
+            for x in range(int(x0)+3, int(x1)+1, step):
+                c.line(x, y0, x, y1)
+        if texture != 'vertical':
+            for y in range(int(y0)+3, int(y1)+1, step):
+                c.line(x0, y, x1, y)
+    else:
+        for x in range(int(x0)+3, int(x1)+1, step):
+            for y in range(int(y0)+3, int(y1)+1, step):
+                if texture == 'dots':
+                    c.circle(x, y, .95, stroke=0, fill=1)
+                elif texture == 'rings':
+                    c.setStrokeColor(colors.HexColor('#98A3AC'))
+                    c.circle(x, y, 1.4, stroke=1, fill=0)
+                elif texture == 'cross':
+                    c.line(x-1.4, y-1.4, x+1.4, y+1.4)
+                    c.line(x-1.4, y+1.4, x+1.4, y-1.4)
+    c.restoreState()
+
+
+class MapKey(Flowable):
+    def __init__(self, view, label):
+        super().__init__()
+        self.view, self.label = view, label
+        self.width, self.height = 25, 13
+
+    def draw(self):
+        c = self.canv
+        fill, stroke, dash = symbol(self.view, self.label)
+        path = c.beginPath()
+        path.rect(0, 0, self.width, self.height)
+        c.setFillColor(fill)
+        c.drawPath(path, fill=1, stroke=0)
+        paint_texture(c, path, (0, 0, self.width, self.height), texture_for(self.view, self.label))
+        c.setStrokeColor(stroke)
+        c.setLineWidth(.8)
+        c.setDash(dash)
+        c.drawPath(path, fill=0, stroke=1)
 
 
 def reference_date(value):
@@ -77,6 +145,10 @@ class AreaMap(Flowable):
                         path.lineTo(ox+(x-xmin)*scale, oy+(y-ymin)*scale)
                     path.close()
                 c.drawPath(path, fill=1, stroke=0, fillMode=0)
+                left, bottom, right, top = polygon.bounds
+                bounds = (ox+(left-xmin)*scale, oy+(bottom-ymin)*scale,
+                          ox+(right-xmin)*scale, oy+(top-ymin)*scale)
+                paint_texture(c, path, bounds, texture_for(self.view, name))
             for line in display_outline(geometry).geoms:
                 points = list(line.coords)
                 if not points: continue
@@ -137,13 +209,9 @@ def build_pdf(summary, legal, documents, features, view, logo_path, base_url):
     if view != 'general':
         keys = sorted({f['properties']['ZONA' if view == 'zoning' else 'SUBZONA'] for f in features})
         story.append(p('Leyenda', 'AtlasSmall'))
-        table = Table([[Spacer(8, 8), p(key, 'AtlasSmall')] for key in keys], colWidths=[25, 490])
-        for i, key in enumerate(keys):
-            fill, stroke, dash = symbol(view, key)
-            table.setStyle(TableStyle([
-                ('BACKGROUND', (0,i), (0,i), fill),
-                ('LINEBELOW', (0,i), (0,i), 1.2, stroke, 0, dash or None)
-            ]))
+        table = Table([[MapKey(view, key), p(key, 'AtlasSmall')] for key in keys],
+                      colWidths=[38, 477], hAlign='LEFT')
+        table.setStyle(TableStyle([('VALIGN', (0,0), (-1,-1), 'MIDDLE')]))
         story.append(table)
     story += [section('01 · Decreto, certificado o instrumento de conservación'), facts([('Fecha de referencia', reference_date(legal.get('date'))), ('Publicación / instrumento', legal.get('instrument')), ('Superficie del instrumento', fmt(legal.get('surface_ha'))), ('Vigencia registrada', legal.get('validity')), ('Estado registrado', legal.get('status'))])]
     story.append(p('Datos de referencia del repositorio institucional; su transcripción no certifica la vigencia jurídica. La superficie del instrumento puede incluir territorio fuera de Jalisco.', 'AtlasSmall'))
