@@ -19,6 +19,7 @@ from pypdf import PdfReader
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
+from services.map_cache import cached_public, catalog_entries, checked_version, geometry_bytes, area_summary
 from services.store import area_identifier, audit, database, dataset_dict, get_active, initialize, normalized_name, now, register_areas
 
 ROOT = Path(__file__).resolve().parent
@@ -87,7 +88,7 @@ def create_app(test_config=None):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["X-Frame-Options"] = "SAMEORIGIN"
-        if request.path.startswith("/api/admin") or request.path.startswith("/admin"):
+        if request.path.startswith(("/api/admin", "/admin", "/api/documents", "/api/catalog")) or (request.path.startswith("/api/areas/") and request.endpoint == "area_detail"):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -121,35 +122,26 @@ def create_app(test_config=None):
         active = get_active(instance)
         if not active:
             return jsonify(areas=[], stats={}, version=None, validation={})
-        geo = json.loads((instance / "datasets" / active["id"] / "full.geojson").read_text(encoding="utf-8"))
-        areas = {}
-        for feature in geo["features"]:
-            p = feature["properties"]
-            if scope == "jalisco" and p.get("ENTIDAD") != "Jalisco":
-                continue
-            a = areas.setdefault(p["area_id"], {"id": p["area_id"], "name": p["NOM_ANP"], "polygons": 0, "surface_ha": 0, "municipalities": set(), "types": set(), "admin_levels": set()})
-            a["polygons"] += 1
-            a["surface_ha"] += p.get("SUPERFICIE", 0) or 0
-            a["municipalities"].add(p.get("MUNICIPIO", "Sin asignar"))
-            a["types"].add(p.get("TIPO", "Sin asignar"))
-            a["admin_levels"].add(p.get("ADMIN", "Sin asignar"))
+        areas = catalog_entries(instance / 'datasets' / active['id'], scope)
         with database(instance) as db:
             counts = dict(db.execute("SELECT area_id,COUNT(*) FROM documents WHERE status='published' AND public_access_verified=1 GROUP BY area_id").fetchall())
-        result = []
-        for a in areas.values():
-            for k in ["municipalities", "types", "admin_levels"]:
-                a[k] = sorted(a[k])
-            a["document_count"] = counts.get(a["id"], 0)
-            result.append(a)
+        result = [dict(area, document_count=counts.get(area['id'], 0)) for area in areas]
         is_admin = bool(user())
         stats = dict(active["stats"].get(scope, active["stats"]))
         if not is_admin:
             stats.pop('fuente', None)
         version = {k: active[k] for k in (["id", "filename", "created_at", "status", "reason"] if is_admin else ["id", "created_at"])}
-        response = jsonify(areas=sorted(result, key=lambda a: a["name"]), stats=stats, validation=active["validation"] if is_admin else {}, version=version, scope=scope)
+        response = jsonify(areas=result, stats=stats, validation=active["validation"] if is_admin else {}, version=version, scope=scope)
         if is_admin:
             response.headers['Cache-Control'] = 'no-store'
         return response
+
+    @app.get("/api/municipalities")
+    def municipalities():
+        path = ROOT / 'static/data/municipios.geojson'
+        stat = path.stat()
+        return cached_public(instance, f'municipios:{stat.st_mtime_ns}:{stat.st_size}',
+                             path.read_bytes, 'application/geo+json')
 
     @app.get("/api/layer")
     def layer():
@@ -159,58 +151,67 @@ def create_app(test_config=None):
             return jsonify(type="FeatureCollection", features=[])
         prefix = "jalisco-" if scope == "jalisco" else ""
         name = prefix + ("full.geojson" if request.args.get("detail") == "full" else "display.geojson")
+        version = checked_version(active)
+        if scope == "jalisco":
+            path = instance / 'datasets' / version / name
+            return cached_public(instance, version+':'+name, path.read_bytes, 'application/geo+json')
         response = send_file(instance / "datasets" / active["id"] / name, mimetype="application/geo+json", conditional=True)
         response.headers["Cache-Control"] = "no-cache"
         return response
 
     def area_context(area_id):
-        from services.area_views import features_for, summarize
+        from services.area_views import features_for
         active = get_active(instance)
         if not active:
             abort(404)
+        checked_version(active)
         fs = features_for(instance / 'datasets' / active['id'], area_id)
         if not fs:
             abort(404, description="Área no disponible en Jalisco.")
         with database(instance) as db:
             profile = db.execute('SELECT metadata_json FROM area_profiles WHERE area_id=?', (area_id,)).fetchone()
         metadata = json.loads(profile[0]) if profile else {}
-        return fs, summarize(fs), metadata
+        return fs, area_summary(instance / 'datasets' / active['id'], area_id), metadata
 
     @app.get('/api/areas/general')
     def general_areas():
-        from services.area_views import general_layer
         active = get_active(instance)
         if not active:
             return jsonify(type='FeatureCollection', features=[])
-        return jsonify(general_layer(str(instance / 'datasets' / active['id'])))
+        version = checked_version(active)
+        return cached_public(instance, version+':general',
+                             lambda: geometry_bytes(str(instance / 'datasets' / version), 'general'))
 
     @app.get('/api/areas/detail')
     def all_area_details():
-        from services.area_views import detail_layer
         view = request.args.get('view', 'zoning')
         if view not in {'zoning', 'subzones'}:
             abort(422, description='Vista cartográfica desconocida.')
         active = get_active(instance)
         if not active:
             return jsonify(type='FeatureCollection', features=[])
-        return jsonify(detail_layer(str(instance / 'datasets' / active['id']), view))
+        version = checked_version(active)
+        return cached_public(instance, version+':'+view,
+                             lambda: geometry_bytes(str(instance / 'datasets' / version), view))
 
     @app.get('/api/areas/<area_id>')
     def area_detail(area_id):
         fs, summary, metadata = area_context(area_id)
+        revision = profile_revision(metadata)
         original_sig = metadata.pop('original_sig', [])
         include_private = request.args.get('include_private') == '1'
         if include_private and not user():
             abort(401)
         response = jsonify(area=summary, decree=metadata, original_sig=original_sig if include_private else [], cartography={'crs':'EPSG:4326','measurement_crs':'EPSG:32613','scope':'Jalisco','formats':['GeoJSON','KML']})
         if include_private:
+            response.headers['X-Profile-Revision'] = revision
             response.headers['Cache-Control'] = 'no-store'
         return response
 
     @app.get('/api/areas/<area_id>/layer.gpkg')
     def area_geopackage(area_id):
         from services.area_geopackage import build_geopackage
-        from services.area_views import features_for, summarize
+        from services.area_views import features_for
         active = get_active(instance)
         if not active:
             abort(404)
@@ -218,7 +219,7 @@ def create_app(test_config=None):
         fs = features_for(folder, area_id)
         if not fs:
             abort(404)
-        summary = summarize(fs)
+        summary = area_summary(folder, area_id)
         payload = build_geopackage(folder, fs)
         response = send_file(io.BytesIO(payload), mimetype='application/geopackage+sqlite3', as_attachment=True, download_name=secure_filename(summary['name'])+'.gpkg')
         response.headers['Cache-Control'] = 'no-store'
@@ -268,10 +269,14 @@ def create_app(test_config=None):
         response.headers['Cache-Control'] = 'no-store'
         return response
 
+    def profile_revision(value):
+        return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
     @app.patch('/api/admin/areas/<area_id>/profile')
     @admin
     def edit_area_profile(area_id):
         _, _, previous = area_context(area_id)
+        original_revision = profile_revision(previous)
         body = request.get_json(silent=True) or {}
         for key in ['date','instrument','surface_ha','validity','status','municipalities','source_document_id','verified']:
             if key in body:
@@ -296,6 +301,11 @@ def create_app(test_config=None):
                 abort(422, description='Selecciona un decreto o programa/plan de manejo vinculado a esta ANP para validar los datos.')
         previous['reference'] = 'Repositorio institucional · datos revisados en Administración'
         with database(instance) as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT metadata_json FROM area_profiles WHERE area_id=?', (area_id,)).fetchone()
+            current = profile_revision(json.loads(row[0]) if row else {})
+            if current != original_revision or body.get('revision', current) != current:
+                abort(409, description='Otra sesión modificó esta ficha. Recarga la ficha antes de guardar.')
             db.execute('INSERT INTO area_profiles(area_id,metadata_json) VALUES(?,?) ON CONFLICT(area_id) DO UPDATE SET metadata_json=excluded.metadata_json', (area_id,json.dumps(previous, ensure_ascii=False)))
             audit(db, g.user['id'], 'area_profile_updated', area_id)
         return jsonify(ok=True)
@@ -480,10 +490,17 @@ def create_app(test_config=None):
         if len(reason) < 10:
             abort(422, description="Describe el motivo de la actualización (mínimo 10 caracteres).")
         validation = json.loads(row["validation_json"])
-        if has_warnings(validation) and not body.get("acknowledge_warnings"):
+        if has_warnings(validation) and body.get("acknowledge_warnings") is not True:
             abort(409, description="Revisa y acepta explícitamente las advertencias antes de activar la capa.")
-        activate_dataset(instance, version, g.user["id"], reason, body.get("acknowledge_warnings", False))
+        activate_dataset(instance, version, g.user["id"], reason, body.get("acknowledge_warnings", False), expected_active=body.get("expected_active"))
         return jsonify(ok=True, version=get_active(instance))
+
+    @app.get("/api/admin/overview")
+    @admin
+    def overview():
+        with database(instance) as db:
+            counts = db.execute("SELECT count(*),sum(status='published' AND public_access_verified=1),sum(file_name!='') FROM documents").fetchone()
+        return jsonify(documents=counts[0], published=counts[1] or 0, files=counts[2] or 0)
 
     @app.get("/api/admin/layers/versions")
     @admin
@@ -504,9 +521,9 @@ def create_app(test_config=None):
             row = db.execute("SELECT * FROM datasets WHERE id=? AND status!='staged'", (version_id,)).fetchone()
         if not row:
             abort(404)
-        if has_warnings(json.loads(row["validation_json"])) and not body.get("acknowledge_warnings"):
+        if has_warnings(json.loads(row["validation_json"])) and body.get("acknowledge_warnings") is not True:
             abort(409, description="Acepta las advertencias de la versión que vas a restaurar.")
-        activate_dataset(instance, version_id, g.user["id"], reason, body.get("acknowledge_warnings", False), action="dataset_restored")
+        activate_dataset(instance, version_id, g.user["id"], reason, body.get("acknowledge_warnings", False), action="dataset_restored", expected_active=body.get("expected_active"))
         return jsonify(ok=True)
 
     @app.get("/api/admin/documents")
@@ -528,7 +545,7 @@ def create_app(test_config=None):
         previous = dict(previous) if previous else {}
         value = {k: body.get(k, previous.get(k, "")) for k in ["area_id", "title", "kind", "status", "source_url", "publication_note", "document_state"]}
         value["title"] = str(value["title"]).strip()[:500]
-        value["public_access_verified"] = int(bool(body.get("public_access_verified", previous.get("public_access_verified", False))))
+        value["public_access_verified"] = int(body.get("public_access_verified", previous.get("public_access_verified", False)) in (True, 1))
         value["document_state"] = value["document_state"] or "unknown"
         value["status"] = value["status"] or "draft"
         if not value["title"] or value["kind"] not in KINDS or value["status"] not in STATES or value["document_state"] not in DOCUMENT_STATES:
@@ -545,8 +562,8 @@ def create_app(test_config=None):
     @app.post("/api/admin/documents")
     @admin
     def create_document():
-        body = request.form.to_dict() if request.files else request.get_json(silent=True) or {}
-        if request.files:
+        body = request.form.to_dict() if request.form or request.files else request.get_json(silent=True) or {}
+        if request.form or request.files:
             body["public_access_verified"] = body.get("public_access_verified") in {"true", "1", "on"}
         values = validate_document(body)
         file_name, original_name = save_pdf(instance, request.files.get("file"))
@@ -567,7 +584,14 @@ def create_app(test_config=None):
         if not previous:
             abort(404)
         values = validate_document(request.get_json(silent=True) or {}, previous)
+        if not previous["file_name"] and not values["source_url"]:
+            abort(422, description="El documento debe conservar un archivo o enlace.")
         with database(instance) as db:
+            db.execute('BEGIN IMMEDIATE')
+            current = db.execute('SELECT updated_at FROM documents WHERE id=?', (did,)).fetchone()
+            expected = (request.get_json(silent=True) or {}).get('updated_at', previous['updated_at'])
+            if not current or current[0] != expected or current[0] != previous['updated_at']:
+                abort(409, description='El documento cambió. Vuelve a cargar la biblioteca antes de guardar.')
             db.execute("UPDATE documents SET " + ",".join(k + "=?" for k in values) + ",updated_at=? WHERE id=?", list(values.values()) + [now(), did])
             audit(db, g.user["id"], "document_updated", did, {"status": values["status"]})
         return jsonify(ok=True)
@@ -576,8 +600,12 @@ def create_app(test_config=None):
     @admin
     def unpublish_document(did):
         with database(instance) as db:
-            if not db.execute("SELECT id FROM documents WHERE id=?", (did,)).fetchone():
+            db.execute("BEGIN IMMEDIATE")
+            record = db.execute("SELECT updated_at FROM documents WHERE id=?", (did,)).fetchone()
+            if not record:
                 abort(404)
+            if (request.get_json(silent=True) or {}).get("updated_at", record[0]) != record[0]:
+                abort(409, description="El documento cambió. Revisa su versión actual antes de retirarlo.")
             db.execute("UPDATE documents SET status='draft',updated_at=? WHERE id=?", (now(), did))
             audit(db, g.user["id"], "document_unpublished", did)
         return jsonify(ok=True, message="Documento retirado de consulta pública; conservado para administración.")
@@ -707,9 +735,15 @@ def stage_dataset(instance, stream, filename, user_id=None, layer=None):
         abort(422, description="No se pudo procesar el GeoPackage. Revisa capa, CRS, geometrías y columnas requeridas.")
 
 
-def activate_dataset(instance, version_id, user_id, reason, acknowledged=False, action="dataset_activated"):
+def activate_dataset(instance, version_id, user_id, reason, acknowledged=False, action="dataset_activated", expected_active=None):
     with database(instance) as db:
+        db.execute("BEGIN IMMEDIATE")
+        active = db.execute("SELECT value FROM settings WHERE key='active_dataset'").fetchone()
+        if expected_active is not None and (active[0] if active else "") != expected_active:
+            abort(409, description="Cambió la capa activa. Actualiza la lista y revisa de nuevo la comparación.")
         row = db.execute("SELECT * FROM datasets WHERE id=?", (version_id,)).fetchone()
+        if row and action == "dataset_activated" and row["status"] != "staged":
+            abort(409, description="Esta versión ya se activó. Actualiza la lista.")
         if not row:
             raise ValueError("Versión inexistente")
         validation = json.loads(row["validation_json"])

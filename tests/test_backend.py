@@ -288,3 +288,50 @@ def test_area_general_geometry_pdf_and_profile_access(env):
         assert any(p.get('/Annots') for p in reader.pages)
     assert public.get('/api/areas/' + aid + '/sheet.pdf?view=unknown').status_code == 422
     assert public.get('/api/areas/missing/sheet.pdf').status_code == 404
+
+
+def test_lossless_public_cache_and_stale_admin_writes(env):
+    import gzip
+    import json
+    app, client, headers, tmp_path = env
+    public = app.test_client()
+    assert public.get('/api/admin/overview').status_code == 401
+    first = tmp_path / "layer1.gpkg"
+    gpkg(first, [("Área Uno", "Jalisco"), ("Área Dos", "Colima")])
+    v1 = preview(client, headers, first).json["version_id"]
+    assert activate(client, headers, v1, True).status_code == 200
+    for url in ['/api/layer?detail=full','/api/areas/general','/api/areas/detail?view=zoning','/api/areas/detail?view=subzones']:
+        vanilla = public.get(url)
+        response = public.get(url, headers={'Accept-Encoding':'gzip'})
+        assert response.headers['Content-Encoding']=='gzip'
+        assert 'Accept-Encoding' in response.vary
+        assert json.loads(gzip.decompress(response.data))==vanilla.json
+        assert response.headers['ETag'] != vanilla.headers['ETag']
+        assert public.get(url, headers={'Accept-Encoding':'gzip','If-None-Match':response.headers['ETag']}).status_code==304
+    assert public.get('/api/layer?scope=all',headers={'Accept-Encoding':'gzip'}).status_code==401
+    second=tmp_path/'layer2.gpkg'
+    gpkg(second,[('Área Uno','Jalisco'),('Área Tres','Jalisco')])
+    v2=preview(client,headers,second).json['version_id']
+    assert activate(client,headers,v2,True).status_code==200
+    assert public.get('/api/areas/general?version='+v1).status_code==409
+    assert len(public.get('/api/areas/general').json['features'])==2
+    reason={'expected_active':v1,'reason':'Prueba de conflicto de versiones','acknowledge_warnings':True}
+    assert client.post('/api/admin/layers/'+v1+'/restore',json=reason,headers=headers).status_code==409
+    assert public.get('/health').json['dataset_id']==v2
+    area=client.get('/api/catalog').json['areas'][0]['id']
+    profile=client.get('/api/areas/'+area+'?include_private=1')
+    change={'instrument':'Decreto de prueba','revision':profile.headers['X-Profile-Revision']}
+    endpoint='/api/admin/areas/'+area+'/profile'
+    assert client.patch(endpoint,json=change,headers=headers).status_code==200
+    assert client.patch(endpoint,json=change,headers=headers).status_code==409
+    body={'title':'Documento de prueba','kind':'etj','area_id':area,'source_url':'https://example.org/a.pdf','status':'draft'}
+    assert client.post('/api/admin/documents',data=body,headers=headers).status_code==201
+    doc=client.get('/api/admin/documents').json['documents'][0]
+    change={'updated_at':doc['updated_at'],'title':'Nueva edición'}
+    endpoint='/api/admin/documents/'+doc['id']
+    assert client.patch(endpoint,json=change,headers=headers).status_code==200
+    assert client.patch(endpoint,json=change,headers=headers).status_code==409
+    assert client.delete(endpoint,json=change,headers=headers).status_code==409
+    assert client.patch(endpoint,json={'source_url':''},headers=headers).status_code==422
+    assert public.get('/api/documents').json['documents']==[]
+    assert client.get('/api/admin/overview').json['documents']==1

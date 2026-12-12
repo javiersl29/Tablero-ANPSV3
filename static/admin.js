@@ -1,18 +1,267 @@
-(()=>{'use strict';let csrf='',staged=null,docs=[],editing=null,sourceData=null;const el=id=>document.getElementById(id),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function message(text,error=false){el('message').hidden=false;el('message').textContent=text;el('message').classList.toggle('error',error)}
-async function api(url,options={}){options.headers={...(options.headers||{}),'X-CSRF-Token':csrf};if(options.body&&!(options.body instanceof FormData)){options.headers['Content-Type']='application/json';options.body=JSON.stringify(options.body)}const r=await fetch(url,options);const value=await r.json();if(!r.ok)throw Error(value.error||'No se pudo completar la operación.');return value}
-async function session(){const s=await api('/api/admin/session');csrf=s.csrf_token;el('login-panel').hidden=s.authenticated;el('admin-panel').hidden=!s.authenticated;el('logout').hidden=!s.authenticated;el('identity').textContent=s.authenticated?' · '+s.username:'';if(s.authenticated)await loadAll();el('login-form').querySelector('button').disabled=false}
-async function loadAll(){const [catalog,versions,documents,sources,audit]=await Promise.all([api('/api/catalog'),api('/api/admin/layers/versions'),api('/api/admin/documents'),api('/api/admin/document-sources'),api('/api/admin/audit')]);el('document-area').innerHTML=catalog.areas.map(a=>`<option value="${escape(a.id)}">${escape(a.name)}</option>`).join('');el('profile-area').innerHTML=catalog.areas.map(a=>`<option value="${escape(a.id)}">${escape(a.name)}</option>`).join('');await loadProfile();docs=documents.documents;renderDocs();sourceData=sources.sources;el('sources-result').textContent=JSON.stringify(sourceData,null,2);renderSources();el('versions').innerHTML=versions.versions.map(v=>`<div class="item"><strong>${escape(v.filename)}</strong> <span class="badge">${v.id===versions.active_version_id?'Activa':escape(v.status)}</span><small>${escape(v.created_at)} · ${escape(v.reason)}</small><details><summary>Estadísticas y revisión</summary><pre>${escape(JSON.stringify({stats:v.stats,validation:v.validation},null,2))}</pre></details>${v.status!=='staged'&&v.id!==versions.active_version_id?`<button data-restore="${escape(v.id)}">Restaurar esta versión</button>`:''}</div>`).join('')||'<p>No hay capas importadas.</p>';el('versions').querySelectorAll('[data-restore]').forEach(b=>b.onclick=async()=>{const reason=prompt('Motivo de la restauración (mínimo 10 caracteres)');if(!reason)return;if(!confirm('¿Restaurar esta capa y aceptar sus advertencias registradas? Los documentos se conservan.'))return;try{await api('/api/admin/layers/'+b.dataset.restore+'/restore',{method:'POST',body:{reason,acknowledge_warnings:true}});message('Versión restaurada.');await loadAll()}catch(e){message(e.message,true)}});el('audit').innerHTML=audit.events.slice(0,30).map(e=>`<div class="item"><strong>${escape(e.action)}</strong><small>${escape(e.at)}</small><small>${escape(e.object_id||'')}</small></div>`).join('')}
-function renderDocs(){const q=el('document-search').value.toLocaleLowerCase('es');el('documents').innerHTML=docs.filter(d=>(d.title+' '+d.area_name).toLocaleLowerCase('es').includes(q)).map(d=>`<div class="item"><strong>${escape(d.title)}</strong> <span class="badge">${d.status==='published'?'Público':'Privado / pendiente'}</span><small>${escape(d.area_name)} · ${escape(d.kind)} · ${escape(d.document_state)}</small><div class="actions">${d.preview_url?`<a href="${escape(d.preview_url)}" target="_blank" rel="noopener">Visualizar</a>`:''}${d.source_url?`<a href="${escape(d.source_url)}" target="_blank" rel="noopener">Fuente</a>`:''}<button data-edit="${escape(d.id)}">Editar metadatos</button>${d.status==='published'?`<button data-unpublish="${escape(d.id)}">Retirar de consulta pública</button>`:''}</div></div>`).join('')||'<p>No hay documentos que coincidan.</p>';el('documents').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const d=docs.find(x=>x.id===b.dataset.edit),f=el('document-form');editing=d.id;for(const key of ['area_id','title','kind','source_url','document_state','status','publication_note'])f.elements[key].value=d[key]||'';f.elements.public_access_verified.checked=d.public_access_verified;f.elements.file.disabled=true;el('document-form-title').textContent='Editar documento';el('cancel-edit').hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});message('Edita la vinculación, el tipo, el estado y los datos del instrumento. El PDF existente se conserva.');});el('documents').querySelectorAll('[data-unpublish]').forEach(b=>b.onclick=async()=>{try{await api('/api/admin/documents/'+b.dataset.unpublish,{method:'DELETE'});message('Documento retirado de consulta pública; permanece en administración.');await loadAll()}catch(e){message(e.message,true)}})}
-function renderSources(){const folders=sourceData?.folders||[],q=el('source-search').value.toLocaleLowerCase('es'),verified=sourceData?.access_status==='verified_corporate';el('sources-summary').textContent=verified?`${folders.length} carpetas verificadas con ${sourceData.required_account}. ${sourceData.summary.pdfs_found} PDFs encontrados; ${sourceData.summary.associated_documents} vinculados a ${sourceData.summary.areas_with_documents} áreas. Los permisos Drive son institucionales; revisar publicación por documento.`:`${folders.length} carpetas del Excel pendientes de acceso.`;el('source-list').innerHTML='<table><thead><tr><th>Área / fila Excel</th><th>PDFs localizados</th><th>Carpeta de consulta</th></tr></thead><tbody>'+folders.filter(f=>(f.anp+' '+f.type+' '+(f.files||[]).map(d=>d.title).join(' ')).toLocaleLowerCase('es').includes(q)).map(f=>`<tr><td><strong>${escape(f.anp)}</strong><br>Fila ${escape(f.row)} · ${escape(f.level)}<br>${escape(f.type)}<br><small>${escape((f.linked_areas||[]).join('; ')||'Sin asociación automática con la capa activa')}</small></td><td>${f.files?.length?`<details><summary>${f.files.length} PDFs de consulta</summary>${f.files.map(d=>`<div class="item"><a href="${escape(d.url)}" target="_blank" rel="noopener noreferrer">${escape(d.title)}</a><br><small>${(Number(d.size||0)/1048576).toFixed(1)} MB · acceso institucional</small></div>`).join('')}</details>`:(verified?'Sin PDFs localizados en esta carpeta':'Pendiente de acceso')}</td><td>${/^https:\/\/drive\.google\.com\//.test(f.url)?`<a href="${escape(f.url)}" target="_blank" rel="noopener noreferrer">Abrir carpeta en Drive</a>`:'Enlace por revisar'}<br>${verified?'Acceso corporativo verificado':'Pendiente de acceso'}</td></tr>`).join('')+'</tbody></table>'}
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id);
+const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const https=url=>/^https:\/\//i.test(url)?url:'#';
+const date=value=>new Date(value).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
+const norm=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const num=n=>Number.isFinite(n)?n.toLocaleString('es-MX',{maximumFractionDigits:2}):'—';
+const docForm=el('document-form'), profile=el('profile-form'), picker=el('profile-area');
+let csrf='', active=null, versions=[], docs=null, sourceData=null, staged=null, editing=null;
+let page=0, seq=0, revision=null, profileId='', pending=0, tab='data', epoch=0;
+const dirty=new Set();
+for(const form of [docForm,profile])form.addEventListener('input',e=>{if(e.target!==picker)dirty.add(form)});
+window.addEventListener('beforeunload',e=>{if(dirty.size||pending){e.preventDefault();e.returnValue=''}});
+function message(text,error=false){
+  const bar=el('message');
+  bar.hidden=!text;bar.textContent=text;bar.classList.toggle('error',error);
+}
+function failed(error){message(error.message,true)}
+async function api(url,options={}){
+  const headers={'X-CSRF-Token':csrf};
+  let body=options.body;
+  if(body && !(body instanceof FormData)){
+    headers['Content-Type']='application/json'; body=JSON.stringify(body);
+  }
+  const r=await fetch(url,{method:options.method||'GET',headers,body,cache:'no-store'});
+  const result=await r.json().catch(()=>({}));
+  if(r.status===401 && url!=='/api/admin/login'){
+    dirty.clear();pending=0;location.replace('/admin');throw Error('Tu sesión terminó.');
+  }
+  if(!r.ok)throw Error(result.error||'No se completó la solicitud. Revisa tu conexión y vuelve a intentarlo.');
+  if(r.headers.has('X-Profile-Revision'))result.revision=r.headers.get('X-Profile-Revision');
+  return result;
+}
+function action(button,fn){
+  return async e=>{
+    e?.preventDefault();
+    if(button.disabled||pending)return;
+    pending++;button.disabled=true;
+    try{await fn()}catch(error){failed(error)}
+    finally{button.disabled=false;pending--;updateCommit()}
+  };
+}
+function discard(form){
+  return !dirty.has(form)||confirm('Hay cambios sin guardar. ¿Descartarlos?');
+}
+function switchTab(key){
+  tab=key;
+  for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==key;
+  for(const button of document.querySelectorAll('[data-tab]'))button.setAttribute('aria-pressed',String(button.dataset.tab===key));
+  if(key==='documents'&&!docs)loadDocs().catch(failed);
+  if(key==='profiles'&&!profileId)loadProfile().catch(failed);
+  if(key==='sources'&&!sourceData)loadSources().catch(failed);
+  if(key==='account')loadAudit().catch(failed);
+}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>switchTab(b.dataset.tab);
+async function loadOverview(){
+  const values=await api('/api/admin/overview');
+  const counts=[['Áreas',active?.stats.jalisco.n_esquemas||0],['Registros de Jalisco',active?.stats.jalisco.n_features||0],['Documentos públicos',values.published],['Privados',values.documents-values.published]];
+  el('summary').innerHTML=counts.map(([k,n])=>'<div><dt>'+k+'</dt><dd>'+num(n)+'</dd></div>').join('');
+}
+async function loadPanel(){
+  const current=++epoch;
+  const [catalog,data]=await Promise.all([api('/api/catalog'),api('/api/admin/layers/versions')]);
+  if(current!==epoch)return;
+  if((catalog.version?.id||null)!==data.active_version_id)throw Error('Cambió la versión mientras se cargaba el panel. Pulsa Actualizar panel.');
+  versions=data.versions;active=versions.find(v=>v.id===data.active_version_id);
+  for(const input of [picker,el('document-area')]){
+    const last=input.value;
+    input.replaceChildren(...catalog.areas.map(a=>new Option(a.name,a.id)));
+    if(catalog.areas.some(a=>a.id===last))input.value=last;
+  }
+  el('active-label').textContent=active?.filename||'Sin capa activa';
+  el('active-caption').textContent=active?'Capa activa · '+date(active.created_at):'Importa un GeoPackage para comenzar.';
+  renderVersions();await loadOverview();
+  switchTab(tab);
+}
+async function session(){
+  const s=await api('/api/admin/session');
+  csrf=s.csrf_token;
+  el('login-panel').hidden=s.authenticated;
+  el('admin-panel').hidden=!s.authenticated;
+  el('logout').hidden=!s.authenticated;
+  el('identity').textContent=s.authenticated?' · '+s.username:'';
+  el('login-form').querySelector('button').disabled=false;
+  if(s.authenticated)await loadPanel();
+}
+el('login-form').onsubmit=action(el('login-form').querySelector('button'),async()=>{
+  const r=await api('/api/admin/login',{method:'POST',body:{username:el('username').value,password:el('password').value}});
+  csrf=r.csrf_token;el('password').value='';message('');await session();
+});
+el('logout').onclick=action(el('logout'),async()=>{
+  if(dirty.size&&!confirm('¿Cerrar sesión y descartar los cambios sin guardar?'))return;
+  await api('/api/admin/logout',{method:'POST'});dirty.clear();location.replace('/admin');
+});
+el('refresh').onclick=action(el('refresh'),async()=>{
+  if(dirty.size&&!confirm('¿Actualizar y descartar los cambios sin guardar?'))return;
+  resetDocument();dirty.clear();profileId='';docs=null;sourceData=null;
+  closeReview();await loadPanel();message('Panel actualizado.');
+});
+function closeReview(){staged=null;el('preview').hidden=true;el('commit-reason').value='';el('acknowledge').checked=false}
+function updateCommit(){
+  el('commit').disabled=!!pending||!staged||!el('acknowledge').checked||el('commit-reason').value.trim().length<10;
+}
+function review(v){
+  closeReview();
+  staged={...v,expected:active?.id||'',restore:v.status!=='staged'};
+  el('preview').hidden=false;
+  el('review-title').textContent=(staged.restore?'Restaurar · ':'Vista previa · ')+v.filename;
+  const fields=[['Áreas','n_esquemas'],['Registros','n_features'],['Municipios','n_municipios'],['Cobertura (ha)','union_ha'],['Suma (ha)','suma_ha']];
+  el('comparison').innerHTML='<table><thead><tr><th>Jalisco</th><th>Actual</th><th>Propuesta</th><th>Cambio</th></tr></thead><tbody>'+
+    fields.map(([name,k])=>{
+      const old=active?.stats.jalisco[k], next=v.stats.jalisco[k], diff=next-old;
+      return '<tr><td>'+name+'</td><td>'+num(old)+'</td><td>'+num(next)+'</td><td>'+(diff>0?'+':'')+num(diff)+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  const warnings=v.validation?.warnings||[];
+  el('warnings').innerHTML=warnings.length?'<strong class="alert">'+warnings.length+' observaciones por revisar</strong><ul>'+warnings.map(w=>'<li>'+escape(w)+'</li>').join('')+'</ul>':'Revisa los resultados y el alcance antes de activar.';
+  el('preview-result').textContent=JSON.stringify({stats:v.stats,validation:v.validation},null,2);
+  el('commit').textContent=staged.restore?'Restaurar esta versión':'Activar versión revisada';
+  updateCommit();el('review-title').scrollIntoView({block:'center'});
+}
+function renderVersions(){
+  const ordered=versions.slice().sort((a,b)=>Number(b.id===active?.id)-Number(a.id===active?.id));
+  el('versions').innerHTML=ordered.map(v=>{
+    const isActive=v.id===active?.id, pending=v.status==='staged';
+    return '<article class="item"><strong>'+escape(v.filename)+'</strong> <span class="badge '+(isActive?'active':'')+'">'+(isActive?'Activa':pending?'Pendiente':'Archivada')+'</span><small>'+date(v.created_at)+' · '+num(v.stats.jalisco.n_features)+' registros</small><small>'+escape(v.reason)+'</small><details><summary>Estadísticas y revisión</summary><pre>'+escape(JSON.stringify({stats:v.stats,validation:v.validation},null,2))+'</pre></details>'+
+       (isActive?'':'<button data-review="'+escape(v.id)+'">'+(pending?'Continuar revisión':'Comparar para restaurar')+'</button>')+'</article>';
+  }).join('')||'<p>No hay versiones.</p>';
+  for(const b of el('versions').querySelectorAll('[data-review]'))b.onclick=()=>{if(!pending)review(versions.find(v=>v.id===b.dataset.review))};
+}
+el('acknowledge').onchange=el('commit-reason').oninput=updateCommit;
+el('layer-form').oninput=closeReview;
+el('cancel-review').onclick=()=>{if(!pending)closeReview()};
+el('layer-form').onsubmit=action(el('layer-form').querySelector('button'),async()=>{
+  closeReview();const form=el('layer-form'),file=form.elements.file.files[0];
+  if(!file||file.size>=100*1024**2)throw Error('Usa un GeoPackage menor de 100 MB.');
+  const payload=new FormData(form);message('Validando geometrías, campos y estadísticas…');
+  const result=await api('/api/admin/layers/preview',{method:'POST',body:payload});
+  const v={...result,id:result.version_id,created_at:new Date(),filename:file.name,status:'staged'};
+  versions.unshift(v);renderVersions();
+  if(file!==form.elements.file.files[0]||form.elements.layer.value!==payload.get('layer')){
+    message('La selección cambió. La versión anterior quedó en la lista de pendientes.');return;
+  }
+  review(v);message('Vista previa lista. La capa pública sigue sin cambios.');
+});
+el('commit').onclick=action(el('commit'),async()=>{
+  const v=staged;
+  if(dirty.size){message('Guarda o descarta los cambios de las fichas y documentos antes de cambiar la capa.',true);return}
+  if(!v||!el('acknowledge').checked||!confirm('¿Aplicar '+v.filename+' al Atlas público? Se conservarán las versiones anteriores.'))return;
+  const url='/api/admin/layers/'+(v.restore?v.id+'/restore':'commit');
+  await api(url,{method:'POST',body:{version_id:v.id,expected_active:v.expected,reason:el('commit-reason').value.trim(),acknowledge_warnings:true}});
+  closeReview();profileId='';docs=null;resetDocument();el('layer-form').reset();message('Capa activa actualizada. Recarga el mapa para consultarla.');
+  await loadPanel();
+});
+const kinds=Object.fromEntries([...docForm.elements.kind.options].map(o=>[o.value,o.text]));
+for(const [value,label] of Object.entries(kinds))el('kind-filter').add(new Option(label,value));
+const states=Object.fromEntries([...docForm.elements.document_state.options].map(o=>[o.value,o.text]));
+async function loadDocs(){
+  const current=epoch;
+  el('documents').textContent='Consultando documentos…';
+  const response=await api('/api/admin/documents');
+  if(current!==epoch)return;
+  docs=response.documents;renderDocs();
+}
+function resetDocument(){
+  message('');editing=null;docForm.reset();docForm.elements.file.disabled=false;
+  el('document-form-title').textContent='Agregar documento';el('cancel-edit').hidden=true;dirty.delete(docForm);
+}
+function renderDocs(){
+  if(!docs)return;
+  const term=norm(el('document-search').value),kind=el('kind-filter').value,status=el('visibility').value;
+  const matches=docs.filter(d=>(!status||d.status===status)&&(!kind||kind===d.kind)&&norm(d.area_name+' '+d.title).includes(term));
+  const size=10;
+  page=Math.max(0,Math.min(page,Math.ceil(matches.length/size)-1));
+  el('prev').disabled=page===0;el('next').disabled=(page+1)*size>=matches.length;
+  el('doc-count').textContent=matches.length?(page*size+1)+'–'+Math.min((page+1)*size,matches.length)+' de '+matches.length:'Sin resultados';
+  const wrap=el('documents');
+  wrap.innerHTML=matches.slice(page*size,page*size+size).map(d=>{
+    const published=d.status==='published';
+    const preview=d.file_url||https(d.preview_url);
+    return '<article class="item"><strong>'+escape(d.title)+'</strong> <span class="badge '+(published?'active':'')+'">'+(published?'Público':'Privado')+'</span><small>'+escape(d.area_name)+' · '+escape(kinds[d.kind])+' · '+escape(states[d.document_state])+'</small><div class="actions">'+
+    (preview!=='#'?'<a href="'+escape(preview)+'" target="_blank" rel="noopener noreferrer">Visualizar</a>':'')+
+    (d.source_url?'<a href="'+escape(https(d.source_url))+'" target="_blank" rel="noopener noreferrer">Fuente</a>':'')+
+    '<button data-edit="'+escape(d.id)+'">Editar</button>'+(published?'<button data-unpublish="'+escape(d.id)+'">Retirar de consulta pública</button>':'')+'</div></article>';
+  }).join('')||'<p>Prueba otro título, área o tipo de instrumento.</p>';
+  for(const b of wrap.querySelectorAll('[data-edit]'))b.onclick=()=>{
+    if(pending||!discard(docForm))return;
+    resetDocument();editing=docs.find(d=>d.id===b.dataset.edit);
+    if(![...el('document-area').options].some(o=>o.value===editing.area_id))
+      el('document-area').add(new Option(editing.area_name+' · fuera de la capa activa',editing.area_id));
+    for(const k of ['area_id','title','kind','source_url','document_state','status','publication_note'])docForm.elements[k].value=editing[k]||'';
+    docForm.elements.public_access_verified.checked=editing.public_access_verified;
+    docForm.elements.file.disabled=true;
+    el('document-form-title').textContent='Editar documento';el('cancel-edit').hidden=false;
+    docForm.scrollIntoView({block:'center'});message('El PDF asociado se conservará al guardar.');
+  };
+  for(const b of wrap.querySelectorAll('[data-unpublish]'))b.onclick=action(b,async()=>{
+    const d=docs.find(x=>x.id===b.dataset.unpublish);
+    if(!confirm('¿Retirar «'+d.title+'» de la consulta pública? El documento seguirá disponible en Administración.'))return;
+    await api('/api/admin/documents/'+d.id,{method:'DELETE',body:{updated_at:d.updated_at}});
+    if(editing?.id===d.id)resetDocument();
+    await Promise.all([loadOverview(),loadDocs()]);message('Documento retirado de la consulta pública.');
+  });
+}
+for(const id of ['document-search','kind-filter','visibility'])el(id).oninput=()=>{page=0;renderDocs()};
+el('next').onclick=()=>{page++;renderDocs()};el('prev').onclick=()=>{page--;renderDocs()};
+el('cancel-edit').onclick=()=>{if(!pending&&discard(docForm))resetDocument()};
+docForm.onsubmit=action(docForm.querySelector('button.primary'),async()=>{
+  const data=new FormData(docForm);
+  if(data.get('file')?.size>30*1024**2)throw Error('El PDF supera los 30 MB.');
+  if(data.get('status')==='published'){
+    if(!docForm.elements.public_access_verified.checked||data.get('publication_note').trim().length<10)throw Error('Confirma el acceso público y escribe una nota de revisión de al menos 10 caracteres.');
+    if(!confirm('¿Publicar «'+data.get('title')+'» en la biblioteca del Atlas?'))return;
+  }
+  if(editing){
+    const body=Object.fromEntries(data);delete body.file;
+    body.public_access_verified=docForm.elements.public_access_verified.checked;body.updated_at=editing.updated_at;
+    await api('/api/admin/documents/'+editing.id,{method:'PATCH',body});
+  }else await api('/api/admin/documents',{method:'POST',body:data});
+  resetDocument();await Promise.all([loadOverview(),loadDocs()]);message('Documento guardado.');
+});
+async function loadProfile(){
+  const id=picker.value, current=++seq,submit=profile.querySelector('button.primary');
+  submit.disabled=true;profileId='';revision=null;
+  if(!id)return;
+  const [data,source]=await Promise.all([api('/api/areas/'+id+'?include_private=1'),api('/api/admin/documents?area_id='+id)]);
+  if(current!==seq || picker.value!==id)return;
+  const options=source.documents.filter(d=>['decreto','programa_manejo','plan_manejo'].includes(d.kind)).map(d=>new Option(d.title,d.id));
+  el('profile-source').replaceChildren(new Option('Seleccionar documento fuente',''),...options);
+  for(const k of ['date','instrument','surface_ha','validity','status','municipalities','source_document_id'])profile.elements[k].value=data.decree?.[k]??'';
+  profile.elements.verified.checked=data.decree?.verified===true;
+  profileId=id;revision=data.revision;dirty.delete(profile);submit.disabled=false;
+}
+picker.onchange=()=>{
+  if(pending||!discard(profile)){picker.value=profileId;return}
+  loadProfile().catch(failed);
+};
+el('reload-profile').onclick=()=>{if(!pending&&discard(profile))loadProfile().catch(failed)};
+profile.onsubmit=action(profile.querySelector('button.primary'),async()=>{
+  if(!revision||picker.value!==profileId)throw Error('Recarga la ficha antes de guardar.');
+  const body=Object.fromEntries(new FormData(profile));
+  body.surface_ha=body.surface_ha===''?null:Number(body.surface_ha);
+  body.verified=profile.elements.verified.checked;body.revision=revision;
+  if(!confirm('¿Guardar la revisión manual de '+picker.selectedOptions[0].text+'? Reemplazará la transcripción del repositorio en la ficha.'))return;
+  await api('/api/admin/areas/'+profileId+'/profile',{method:'PATCH',body});
+  await loadProfile();message('Ficha actualizada.');
+});
+async function loadSources(){
+  const response=await api('/api/admin/document-sources');
+  sourceData=response.sources||{};
+  el('sources-result').textContent=JSON.stringify(sourceData,null,2);
+  renderSources();
+}
+function renderSources(){const folders=sourceData?.folders||[],q=el('source-search').value.toLocaleLowerCase('es'),verified=sourceData?.access_status==='verified_corporate';el('sources-summary').textContent=verified?`${folders.length} carpetas verificadas con ${sourceData.required_account}. ${sourceData.summary?.pdfs_found} PDFs encontrados; ${sourceData.summary?.associated_documents} vinculados a ${sourceData.summary?.areas_with_documents} áreas. Los permisos Drive son institucionales; revisar publicación por documento.`:`${folders.length} carpetas del Excel pendientes de acceso.`;el('source-list').innerHTML='<table><thead><tr><th>Área / fila Excel</th><th>PDFs localizados</th><th>Carpeta de consulta</th></tr></thead><tbody>'+folders.filter(f=>(f.anp+' '+f.type+' '+(f.files||[]).map(d=>d.title).join(' ')).toLocaleLowerCase('es').includes(q)).map(f=>`<tr><td><strong>${escape(f.anp)}</strong><br>Fila ${escape(f.row)} · ${escape(f.level)}<br>${escape(f.type)}<br><small>${escape((f.linked_areas||[]).join('; ')||'Sin asociación automática con la capa activa')}</small></td><td>${f.files?.length?`<details><summary>${f.files.length} PDFs de consulta</summary>${f.files.map(d=>`<div class="item"><a href="${escape(https(d.url))}" target="_blank" rel="noopener noreferrer">${escape(d.title)}</a><br><small>${(Number(d.size||0)/1048576).toFixed(1)} MB · acceso institucional</small></div>`).join('')}</details>`:(verified?'Sin PDFs localizados en esta carpeta':'Pendiente de acceso')}</td><td>${/^https:\/\/drive\.google\.com\//.test(f.url)?`<a href="${escape(f.url)}" target="_blank" rel="noopener noreferrer">Abrir carpeta en Drive</a>`:'Enlace por revisar'}<br>${verified?'Acceso corporativo verificado':'Pendiente de acceso'}</td></tr>`).join('')+'</tbody></table>'}
 el('source-search').oninput=renderSources;
-async function loadProfile(){if(!el('profile-area').value)return;const value=await api('/api/areas/'+el('profile-area').value);const f=el('profile-form');const source=await api('/api/admin/documents?area_id='+el('profile-area').value);f.elements.source_document_id.innerHTML='<option value="">Seleccionar documento fuente</option>'+source.documents.filter(d=>['decreto','programa_manejo','plan_manejo'].includes(d.kind)).map(d=>'<option value="'+escape(d.id)+'">'+escape(d.title)+'</option>').join('');f.elements.source_document_id.value=value.decree?.source_document_id||'';f.elements.verified.checked=value.decree?.verified===true;for(const key of ['date','instrument','surface_ha','validity','status','municipalities'])f.elements[key].value=value.decree?.[key]??'';}
-el('profile-area').onchange=()=>loadProfile().catch(e=>message(e.message,true));el('profile-form').onsubmit=async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target));body.verified=e.target.elements.verified.checked;body.surface_ha=body.surface_ha===''?null:Number(body.surface_ha);try{await api('/api/admin/areas/'+el('profile-area').value+'/profile',{method:'PATCH',body});message('Datos de la ficha actualizados.');}catch(e){message(e.message,true)}};
-el('login-form').onsubmit=async e=>{e.preventDefault();try{const s=await api('/api/admin/login',{method:'POST',body:{username:el('username').value,password:el('password').value}});csrf=s.csrf_token;el('password').value='';message('Sesión iniciada.');await session()}catch(e){message(e.message,true)}};el('logout').onclick=async()=>{try{await api('/api/admin/logout',{method:'POST'});await session();message('Sesión cerrada.')}catch(e){message(e.message,true)}};
-el('layer-form').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{message('Analizando geometría y estadísticas…');staged=await api('/api/admin/layers/preview',{method:'POST',body:new FormData(e.target)});el('preview').hidden=false;el('preview-result').textContent=JSON.stringify({stats:staged.stats,validation:staged.validation},null,2);el('acknowledge').checked=false;message('Validación completada. Revisa el diagnóstico antes de activar.')}catch(e){message(e.message,true)}finally{button.disabled=false}};
-el('commit').onclick=async()=>{if(!staged)return;try{await api('/api/admin/layers/commit',{method:'POST',body:{version_id:staged.version_id,reason:el('commit-reason').value,acknowledge_warnings:el('acknowledge').checked}});message('Nueva capa activada. Abre o recarga el Atlas para consultarla.');staged=null;el('preview').hidden=true;await loadAll()}catch(e){message(e.message,true)}};
-function resetDocumentForm(){editing=null;el('document-form').reset();el('document-form').elements.file.disabled=false;el('document-form-title').textContent='Agregar documento';el('cancel-edit').hidden=true}
-el('cancel-edit').onclick=resetDocumentForm;
-el('document-form').onsubmit=async e=>{e.preventDefault();try{if(editing){const body=Object.fromEntries(new FormData(e.target));delete body.file;body.public_access_verified=e.target.elements.public_access_verified.checked;await api('/api/admin/documents/'+editing,{method:'PATCH',body})}else await api('/api/admin/documents',{method:'POST',body:new FormData(e.target)});resetDocumentForm();message('Documento guardado.');await loadAll()}catch(e){message(e.message,true)}};el('document-search').oninput=renderDocs;
-el('password-form').onsubmit=async e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));try{await api('/api/admin/password',{method:'POST',body:values});e.target.reset();message('Contraseña actualizada. Las otras sesiones fueron revocadas.')}catch(e){message(e.message,true)}};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab)});session().catch(e=>message(e.message,true));})();
+
+async function loadAudit(){
+  const {events}=await api('/api/admin/audit');
+  const labels={login:'Inicio de sesión',document_updated:'Documento editado',document_created:'Documento registrado',document_unpublished:'Documento retirado',dataset_restored:'Capa restaurada',dataset_activated:'Capa activada',dataset_previewed:'Capa validada',area_profile_updated:'Ficha actualizada',password_changed:'Contraseña actualizada'};
+  el('audit').innerHTML=events.map(event=>'<div class="item"><strong>'+escape(labels[event.action]||event.action)+'</strong><small>'+date(event.at)+'</small><small>'+escape(event.object_id)+'</small></div>').join('');
+}
+el('password-form').onsubmit=action(el('password-form').querySelector('button'),async()=>{
+  await api('/api/admin/password',{method:'POST',body:Object.fromEntries(new FormData(el('password-form')))});
+  el('password-form').reset();message('Contraseña actualizada. Se cerraron las otras sesiones.');
+});
+session().catch(failed);
+})();

@@ -16,7 +16,7 @@ TO_WGS = Transformer.from_crs(32613, 4326, always_xy=True).transform
 OUTLINE_TOLERANCE_M = 0.05
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=1)
 def native_geometries(folder):
     """Read native coordinates, avoiding WGS84 -> UTM round-trip seams."""
     from .vector_import import _geometry, _q
@@ -35,7 +35,7 @@ def native_geometries(folder):
         return result
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=1)
 def read_version(folder):
     collection = json.loads((Path(folder) / 'jalisco-full.geojson').read_text(encoding='utf-8'))
     native = native_geometries(str(folder))
@@ -96,28 +96,28 @@ def features_for(folder, area_id):
     return [f for f in read_version(str(folder))['features'] if f['properties']['area_id'] == area_id]
 
 
-def summarize(features):
+def summarize(features, geometry=None):
     props = [f['properties'] for f in features]
-    geom = merged(features)
+    geom = merged(features) if geometry is None else geometry
     result = {'id': props[0]['area_id'], 'name': props[0]['NOM_ANP'], 'surface_ha': sum(p['SUPERFICIE'] or 0 for p in props), 'coverage_ha': geom.area / 10000, 'records': len(props)}
     for key in ['ADMIN', 'TIPO', 'MUNICIPIO', 'REGION', 'JIMA', 'ZONA', 'SUBZONA']:
         result[key] = sorted({p.get(key, 'Sin asignar') for p in props})
     return result
 
 
-@lru_cache(maxsize=3)
 def general_layer(folder):
     groups = defaultdict(list)
     for f in read_version(str(folder))['features']:
         groups[f['properties']['area_id']].append(f)
     out = []
     for fs in groups.values():
-        summary = summarize(fs)
+        footprint = merged(fs)
+        summary = summarize(fs, footprint)
         p = dict(fs[0]['properties'])
         for k in ['ADMIN', 'TIPO', 'MUNICIPIO', 'REGION', 'JIMA', 'ZONA', 'SUBZONA']:
             p[k] = ' · '.join(summary[k])
         p.update(SUPERFICIE=summary['surface_ha'], coverage_ha=summary['coverage_ha'], record_count=len(fs), is_general=True)
-        out.append({'type': 'Feature', 'properties': p, **render_geometry(merged(fs))})
+        out.append({'type': 'Feature', 'properties': p, **render_geometry(footprint)})
     return {'type': 'FeatureCollection', 'features': out}
 
 
@@ -141,7 +141,6 @@ def area_layer(features, view):
     return {'type': 'FeatureCollection', 'features': result}
 
 
-@lru_cache(maxsize=6)
 def detail_layer(folder, view):
     groups = defaultdict(list)
     for feature in read_version(str(folder))['features']:
