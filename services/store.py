@@ -52,6 +52,9 @@ def initialize(instance):
         CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT,at TEXT NOT NULL,user_id TEXT,action TEXT NOT NULL,object_id TEXT,details_json TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS login_attempts(key TEXT NOT NULL,at REAL NOT NULL);
         """)
+        db.execute('BEGIN IMMEDIATE')
+        if 'enabled' not in {row['name'] for row in db.execute('PRAGMA table_info(users)')}:
+            db.execute('ALTER TABLE users ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1')
 
 
 def audit(db, user_id, action, object_id=None, details=None):
@@ -76,7 +79,7 @@ def dataset_dict(row):
     return result
 
 
-def register_areas(instance, payload):
+def register_areas(instance, payload, *, preview=False):
     """Keep explicit aliases stable when labels change; never fuzzy-match documents."""
     by_name = {}
     with database(instance) as db:
@@ -89,10 +92,26 @@ def register_areas(instance, payload):
                     alias = db.execute("SELECT area_id FROM aliases WHERE normalized_name=?", (normal,)).fetchone()
                     area = db.execute("SELECT id FROM areas WHERE normalized_name=?", (normal,)).fetchone()
                     area_id = alias[0] if alias else area[0] if area else area_identifier(name)
-                    if not alias and not area:
+                    if not alias and not area and not preview:
                         db.execute("INSERT INTO areas(id,name,normalized_name,created_at) VALUES(?,?,?,?)", (area_id, name, normal, now()))
                     by_name[normal] = area_id
                 props["area_id"] = by_name[normal]
                 props.pop("path", None)
                 props.pop("layer", None)
     return by_name
+
+
+def commit_areas(db, file):
+    # Identities in a preview become available for documents only on activation.
+    items = {}
+    for feature in json.loads(file.read_bytes())['features']:
+        p = feature['properties']
+        items[p['NOM_ANP']] = p['area_id']
+    for name, identifier in items.items():
+        key = normalized_name(name)
+        matches = db.execute('SELECT id FROM areas WHERE normalized_name=? UNION SELECT area_id FROM aliases WHERE normalized_name=?', (key,key)).fetchall()
+        if not matches:
+            if not db.execute('SELECT id FROM areas WHERE id=?',(identifier,)).fetchone():
+                db.execute('INSERT INTO areas(id,name,normalized_name,created_at) VALUES(?,?,?,?)',(identifier,name,key,now()))
+        elif {row[0] for row in matches} != {identifier}:
+            raise ValueError('La relación entre nombres y áreas cambió. Vuelve a validar la capa.')

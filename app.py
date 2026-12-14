@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import secrets
 import shutil
 import sqlite3
@@ -58,7 +59,7 @@ def create_app(test_config=None):
         if not uid:
             return None
         with database(instance) as db:
-            found = db.execute("SELECT id,username,session_version FROM users WHERE id=?", (uid,)).fetchone()
+            found = db.execute("SELECT id,username,session_version FROM users WHERE id=? AND enabled=1", (uid,)).fetchone()
         if not found or found["session_version"] != session.get("session_version"):
             session.clear()
             return None
@@ -215,6 +216,7 @@ def create_app(test_config=None):
         active = get_active(instance)
         if not active:
             abort(404)
+        checked_version(active)
         folder = instance / 'datasets' / active['id']
         fs = features_for(folder, area_id)
         if not fs:
@@ -420,16 +422,16 @@ def create_app(test_config=None):
     def login():
         require_csrf()
         body = request.get_json(silent=True) or {}
-        username = str(body.get("username", ""))[:150]
+        username = str(body.get("username", "")).strip().lower()
         password = str(body.get("password", ""))
-        key = hashlib.sha256((request.remote_addr + ":" + username).encode()).hexdigest()
+        key = hashlib.sha256(((request.remote_addr or "local") + ":" + username).encode()).hexdigest()
         cutoff = time.time() - 900
         with database(instance) as db:
             db.execute("DELETE FROM login_attempts WHERE at < ?", (cutoff,))
             count = db.execute("SELECT COUNT(*) FROM login_attempts WHERE key=?", (key,)).fetchone()[0]
             if count >= 8:
                 abort(429, description="Demasiados intentos. Espera 15 minutos.")
-            found = db.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
+            found = db.execute("SELECT * FROM users WHERE username=? COLLATE NOCASE AND enabled=1", (username,)).fetchone()
             ok = found and check_password_hash(found["password_hash"], password)
             if not ok:
                 db.execute("INSERT INTO login_attempts(key,at) VALUES(?,?)", (key, time.time()))
@@ -464,9 +466,77 @@ def create_app(test_config=None):
             session["session_version"] = found["session_version"] + 1
             audit(db, found["id"], "password_changed")
         initial = instance / "acceso-inicial.txt"
-        if initial.exists():
+        if initial.exists() and ("Usuario: "+found["username"]+"\n") in initial.read_text(encoding="utf8"):
             initial.unlink()
         return jsonify(ok=True)
+
+    def account_email(body):
+        email = str(body.get('email','')).strip().lower()
+        if len(email)>150 or not re.fullmatch(r"[a-z0-9_+%-]+(?:[.][a-z0-9_+%-]+)*@[a-z0-9-]+(?:[.][a-z0-9-]+)*[.][a-z]{2,63}",email):
+            abort(422,description="Escribe un correo electrónico válido.")
+        return email
+
+    def confirm_identity(db, body):
+        db.execute("BEGIN IMMEDIATE")
+        actor = db.execute("SELECT * FROM users WHERE id=? AND enabled=1 AND session_version=?",
+                           (g.user["id"],session["session_version"])).fetchone()
+        if not actor or not check_password_hash(actor['password_hash'],str(body.get('current_password',''))):
+            abort(403,description="Confirma tu contraseña actual para modificar las cuentas.")
+        return actor
+
+    @app.get("/api/admin/users")
+    @admin
+    def admin_users():
+        with database(instance) as db:
+            rows=db.execute('SELECT id,username,enabled,created_at FROM users ORDER BY enabled DESC,username').fetchall()
+        return jsonify(users=[dict(r) for r in rows], current_id=g.user['id'])
+
+    @app.post("/api/admin/users")
+    @admin
+    def create_admin():
+        body=request.get_json(silent=True) or {}
+        email=account_email(body)
+        password=body.get("password")
+        if not isinstance(password,str) or not 14<=len(password)<=200 or password==body.get('current_password'):
+            abort(422,description="Usa una contraseña propia para la cuenta nueva, de 14 a 200 caracteres.")
+        uid=str(uuid.uuid4())
+        with database(instance) as db:
+            confirm_identity(db, body)
+            if db.execute('SELECT 1 FROM users WHERE username=? COLLATE NOCASE',(email,)).fetchone():
+                abort(409,description="Ya existe una cuenta con este correo.")
+            db.execute('INSERT INTO users(id,username,password_hash,created_at) VALUES(?,?,?,?)',
+                       (uid,email,generate_password_hash(password),now()))
+            audit(db,g.user['id'],'admin_created',uid,{'email':email})
+        return jsonify(ok=True,id=uid),201
+
+    @app.patch("/api/admin/users/<uid>")
+    @admin
+    def toggle_admin(uid):
+        body=request.get_json(silent=True) or {}
+        if uid==g.user['id'] or type(body.get('enabled')) is not bool:
+            abort(422,description="Solo puedes cambiar el acceso de otra cuenta.")
+        with database(instance) as db:
+            confirm_identity(db,body)
+            updated=db.execute('UPDATE users SET enabled=?,session_version=session_version+1 WHERE id=? AND enabled<>?',
+                               (body['enabled'],uid,body['enabled']))
+            if not updated.rowcount:
+                abort(409,description="El estado de esta cuenta cambió. Actualiza la lista.")
+            audit(db,g.user['id'],'admin_enabled' if body['enabled'] else 'admin_disabled',uid)
+        return jsonify(ok=True)
+
+    @app.patch("/api/admin/account")
+    @admin
+    def change_username():
+        body=request.get_json(silent=True) or {}
+        email=account_email(body)
+        with database(instance) as db:
+            actor=confirm_identity(db,body)
+            if db.execute("SELECT 1 FROM users WHERE username=? COLLATE NOCASE",(email,)).fetchone():
+                abort(409,description="El correo ya está registrado.")
+            db.execute("UPDATE users SET username=?,session_version=session_version+1 WHERE id=?",(email,actor['id']))
+            audit(db,actor['id'],'admin_renamed',actor['id'],{'email':email})
+        session['session_version']=actor['session_version']+1
+        return jsonify(ok=True,username=email)
 
     @app.post("/api/admin/layers/preview")
     @admin
@@ -474,7 +544,16 @@ def create_app(test_config=None):
         upload = request.files.get("file")
         if not upload or not upload.filename.lower().endswith(".gpkg"):
             abort(415, description="Selecciona un archivo GeoPackage (.gpkg).")
-        staged = stage_dataset(instance, upload.stream, secure_filename(upload.filename), g.user["id"], request.form.get("layer") or None)
+        mode=request.form.get("mode","full")
+        if mode not in {"full","replace","create"}:
+            abort(422,description="Selecciona el alcance de la actualización.")
+        current=get_active(instance)
+        base=current["id"] if current else ""
+        if request.form.get("base_id",base)!=base or (mode!="full" and not base):
+            abort(409,description="Actualiza el panel para trabajar sobre la capa vigente.")
+        staged = stage_dataset(instance, upload.stream, secure_filename(upload.filename), g.user["id"],
+                               request.form.get("layer") or None, mode=mode, base=base,
+                               target=request.form.get("area_id",""), requested=request.form.get("name","").strip())
         return jsonify(staged), 201
 
     @app.post("/api/admin/layers/commit")
@@ -631,7 +710,7 @@ def create_app(test_config=None):
     @admin
     def audit_log():
         with database(instance) as db:
-            rows = db.execute("SELECT * FROM audit ORDER BY id DESC LIMIT 200").fetchall()
+            rows = db.execute("SELECT a.*,u.username AS actor,t.username AS account FROM audit a LEFT JOIN users u ON a.user_id=u.id LEFT JOIN users t ON a.object_id=t.id ORDER BY a.id DESC LIMIT 200").fetchall()
         return jsonify(events=[dict(r) for r in rows])
 
     @app.get("/api/admin/document-sources")
@@ -701,7 +780,7 @@ def has_warnings(validation):
     return bool(validation.get("warnings") or validation.get("errors") or validation.get("duplicate_groups") or validation.get("non_jalisco_count"))
 
 
-def stage_dataset(instance, stream, filename, user_id=None, layer=None):
+def stage_dataset(instance, stream, filename, user_id=None, layer=None, *, mode="full", base=None, target="", requested=""):
     from services.vector_import import load_gpkg
     version_id = str(uuid.uuid4())
     folder = Path(instance) / "datasets" / version_id
@@ -714,8 +793,23 @@ def stage_dataset(instance, stream, filename, user_id=None, layer=None):
             signature = check.read(16)
         if signature != b"SQLite format 3\x00":
             raise ValueError("El archivo no es una base GeoPackage válida.")
-        payload = load_gpkg(source, layer=layer)
-        register_areas(instance, payload)
+        if mode=="full":
+            payload = load_gpkg(source, layer=layer)
+            if base and payload["stats_jalisco"]["n_esquemas"]<=1:
+                with database(instance) as db:
+                    existing = db.execute("SELECT stats_json FROM datasets WHERE id=?", (base,)).fetchone()
+                if existing and json.loads(existing[0])["jalisco"]["n_esquemas"]>1:
+                    raise ValueError("La capa general contiene varias áreas. Para un solo esquema elige actualizar una ANP o dar de alta un esquema.")
+        else:
+            from services.individual import compose, verify
+            payload, previous, saved = compose(Path(instance),base,source,layer,mode,target,requested)
+        register_areas(instance, payload, preview=True)
+        if mode!="full":
+            verify(payload,previous,saved)
+            change=payload['validation']['individual']
+            filename=('Alta' if mode=='create' else 'Actualización')+' · '+change['name']+' · '+filename
+        if base is not None:
+            payload["validation"]["base_id"]=base
         for key, name in [("geojson", "full.geojson"), ("display_geojson", "display.geojson")]:
             (folder / name).write_text(json.dumps(payload[key], ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
             scoped = {**payload[key], "features": [f for f in payload[key]["features"] if f["properties"].get("ENTIDAD") == "Jalisco"]}
@@ -747,6 +841,14 @@ def activate_dataset(instance, version_id, user_id, reason, acknowledged=False, 
         if not row:
             raise ValueError("Versión inexistente")
         validation = json.loads(row["validation_json"])
+        if action == "dataset_activated":
+            if "base_id" in validation and validation["base_id"] != (active[0] if active else ""):
+                abort(409,description="La propuesta se preparó con otra capa. Valida otra vez el archivo sobre la versión vigente.")
+            from services.store import commit_areas
+            try:
+                commit_areas(db,Path(instance)/'datasets'/version_id/'full.geojson')
+            except ValueError as error:
+                abort(409,description=str(error))
         if has_warnings(validation) and not acknowledged:
             raise ValueError("Se requiere aceptar las advertencias")
         db.execute("UPDATE datasets SET status='archived' WHERE status IN ('active','local_review')")

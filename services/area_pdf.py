@@ -24,9 +24,24 @@ for face in ['Montserrat-SemiBold', 'Poppins-Regular']:
     pdfmetrics.registerFont(TTFont(face, str(STATIC / 'fonts' / (face + '.ttf'))))
 
 
+def symbol_entry(key, name):
+    if name in SYMBOLS[key]:
+        return SYMBOLS[key][name]
+    if not name or key == 'ADMIN':
+        return SYMBOLS['fallback']
+    # Same Unicode hash and palette as paletteFor in atlas.js.
+    code = 0
+    for char in name:
+        code = (code*31 + ord(char)) & 0xffffffff
+    palette = SYMBOLS['PALETTE']
+    marks = ['rise','fall','dots','grid','horizontal','vertical','cross']
+    return [palette[code%len(palette)], .68 if key=='SUBZONA' else .55, [],
+            marks[(code//len(palette))%len(marks)]]
+
+
 def symbol(view, name):
     key = {'general': 'ADMIN', 'zoning': 'ZONA', 'subzones': 'SUBZONA'}[view]
-    value, opacity, dash = SYMBOLS[key].get(name, SYMBOLS['fallback'])[:3]
+    value, opacity, dash = symbol_entry(key, name)[:3]
     stroke = colors.HexColor(value)
     fill = colors.Color(*(1 - (1 - c) * opacity for c in stroke.rgb()))
     return fill, stroke, [n * .55 for n in dash]
@@ -34,7 +49,7 @@ def symbol(view, name):
 
 def texture_for(view, label):
     if view == 'subzones':
-        entry = SYMBOLS['SUBZONA'].get(label, ())
+        entry = symbol_entry('SUBZONA', label)
         if len(entry) > 3:
             return entry[3]
     return None

@@ -45,3 +45,16 @@ input,select,textarea{font-weight:400;margin-top:4px}
 #preview summary{color:var(--deep)}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.overview{gap:12px}.overview dl{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}.overview dd{font-size:20px}.tabs button{padding:10px 8px;font-size:13px}.panel{padding:14px}main{padding:0 12px}header{gap:10px}#identity{overflow-wrap:anywhere}.docfilters{grid-template-columns:1fr}#comparison table{font-size:11px}}
 @media(max-width:560px){.overview>div{flex-basis:100%}.overview dl{order:1}.overview #refresh{order:2}.overview strong{font-size:15px}}
+
+.scope-note{white-space:pre-line;overflow-wrap:anywhere;background:#edf6f3;color:#234940;padding:12px 14px;border-left:3px solid var(--deep);font-size:13px;margin:12px 0}
+.fields{margin-block:16px;font-size:13px}
+.fields summary,#download-area{color:var(--deep);cursor:pointer}
+#download-area{font-size:13px}
+#user-access{border-top:2px solid var(--brand);margin-top:14px}
+#users .item,#access-title,#audit,#review-title{overflow-wrap:anywhere}
+#users .item button{margin-top:8px;font-size:13px}
+#new-user button,#change-email button{margin-top:12px}
+#identity{overflow-wrap:anywhere}
+#layer-form select{min-width:0;max-width:100%}
+[hidden]{display:none!important}
+@media(max-width:600px){header{flex-wrap:wrap}.tabs{flex-wrap:wrap}#identity{display:block}#comparison{overflow-x:auto}}

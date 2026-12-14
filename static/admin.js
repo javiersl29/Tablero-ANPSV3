@@ -51,6 +51,8 @@ function switchTab(key){
   if(key==='documents'&&!docs)loadDocs().catch(failed);
   if(key==='profiles'&&!profileId)loadProfile().catch(failed);
   if(key==='sources'&&!sourceData)loadSources().catch(failed);
+  if(key==='users')loadUsers().catch(failed);
+  if(key!=='users'){el('new-user').reset();cancelAccess()}
   if(key==='account')loadAudit().catch(failed);
 }
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>switchTab(b.dataset.tab);
@@ -70,6 +72,10 @@ async function loadPanel(){
     input.replaceChildren(...catalog.areas.map(a=>new Option(a.name,a.id)));
     if(catalog.areas.some(a=>a.id===last))input.value=last;
   }
+  const select=el('layer-area'),last=select.value;
+  select.replaceChildren(new Option('Selecciona un área…',''),...catalog.areas.map(a=>new Option(a.name+' · '+a.admin_levels.join(', ')+' · '+a.polygons+' reg.',a.id)));
+  if(catalog.areas.some(a=>a.id===last))select.value=last;
+  updateScope();
   el('active-label').textContent=active?.filename||'Sin capa activa';
   el('active-caption').textContent=active?'Capa activa · '+date(active.created_at):'Importa un GeoPackage para comenzar.';
   renderVersions();await loadOverview();
@@ -83,7 +89,7 @@ async function session(){
   el('logout').hidden=!s.authenticated;
   el('identity').textContent=s.authenticated?' · '+s.username:'';
   el('login-form').querySelector('button').disabled=false;
-  if(s.authenticated)await loadPanel();
+  if(s.authenticated){el('change-email').elements.email.value=s.username;await loadPanel()}
 }
 el('login-form').onsubmit=action(el('login-form').querySelector('button'),async()=>{
   const r=await api('/api/admin/login',{method:'POST',body:{username:el('username').value,password:el('password').value}});
@@ -98,6 +104,19 @@ el('refresh').onclick=action(el('refresh'),async()=>{
   resetDocument();dirty.clear();profileId='';docs=null;sourceData=null;
   closeReview();await loadPanel();message('Panel actualizado.');
 });
+function updateScope(){
+  const mode=el('layer-mode').value, select=el('layer-area'), link=el('download-area');
+  select.disabled=el('area-choice').hidden=mode!=='replace';
+  el('new-area').disabled=el('new-choice').hidden=mode!=='create';
+  link.hidden=select.disabled||!select.value;
+  if(!link.hidden)link.href='/api/areas/'+encodeURIComponent(select.value)+'/layer.gpkg?version='+active.id;
+  el('scope-help').textContent={
+    full:'Sustituye toda la capa. Antes de publicar podrás comparar los totales con la versión actual.',
+    replace:'Reemplaza todos los polígonos de esta área en Jalisco. Incluye todas sus zonas y subzonas. Se conservan la ficha, los documentos, las otras áreas y los registros de otros estados.',
+    create:'Incorpora una sola área al mapa. Después de activarla podrás completar su ficha y vincular documentos.'
+  }[mode];
+}
+for(const id of ['layer-mode','layer-area'])el(id).onchange=()=>{closeReview();updateScope();el('layer-form').elements.file.value=''};
 function closeReview(){staged=null;el('preview').hidden=true;el('commit-reason').value='';el('acknowledge').checked=false}
 function updateCommit(){
   el('commit').disabled=!!pending||!staged||!el('acknowledge').checked||el('commit-reason').value.trim().length<10;
@@ -107,6 +126,15 @@ function review(v){
   staged={...v,expected:active?.id||'',restore:v.status!=='staged'};
   el('preview').hidden=false;
   el('review-title').textContent=(staged.restore?'Restaurar · ':'Vista previa · ')+v.filename;
+  const scope=el('scope-result'), c=v.validation?.individual;
+  scope.hidden=!c;
+  if(c)scope.textContent=(staged.restore?'Restauración completa de la versión que incluyó este cambio. ':'')+
+    (c.mode==='create'?'Alta de ':'Actualización de ')+c.name+' · '+c.ADMIN.join(', ')+
+    '\nRegistros del área en Jalisco: '+c.before+' → '+c.after+'. Otros registros conservados: '+c.preserved+
+    '.\nMunicipios: '+c.MUNICIPIO.join(', ')+'.\nZonas: '+c.ZONA.join(', ')+'.\nSubzonas: '+c.SUBZONA.join(', ')+'.';
+  if(!staged.restore && v.validation?.base_id!==undefined && v.validation.base_id!==staged.expected){
+    closeReview();message('Esta propuesta corresponde a otra versión. Vuelve a validar el archivo sobre la capa activa.',true);return;
+  }
   const fields=[['Áreas','n_esquemas'],['Registros','n_features'],['Municipios','n_municipios'],['Cobertura (ha)','union_ha'],['Suma (ha)','suma_ha']];
   el('comparison').innerHTML='<table><thead><tr><th>Jalisco</th><th>Actual</th><th>Propuesta</th><th>Cambio</th></tr></thead><tbody>'+
     fields.map(([name,k])=>{
@@ -123,8 +151,9 @@ function renderVersions(){
   const ordered=versions.slice().sort((a,b)=>Number(b.id===active?.id)-Number(a.id===active?.id));
   el('versions').innerHTML=ordered.map(v=>{
     const isActive=v.id===active?.id, pending=v.status==='staged';
+    const stale=pending&&v.validation?.base_id!==undefined&&v.validation.base_id!==(active?.id||'');
     return '<article class="item"><strong>'+escape(v.filename)+'</strong> <span class="badge '+(isActive?'active':'')+'">'+(isActive?'Activa':pending?'Pendiente':'Archivada')+'</span><small>'+date(v.created_at)+' · '+num(v.stats.jalisco.n_features)+' registros</small><small>'+escape(v.reason)+'</small><details><summary>Estadísticas y revisión</summary><pre>'+escape(JSON.stringify({stats:v.stats,validation:v.validation},null,2))+'</pre></details>'+
-       (isActive?'':'<button data-review="'+escape(v.id)+'">'+(pending?'Continuar revisión':'Comparar para restaurar')+'</button>')+'</article>';
+       (isActive?'':stale?'<small>La base cambió. Vuelve a validar el archivo.</small>':'<button data-review="'+escape(v.id)+'">'+(pending?'Continuar revisión':'Comparar para restaurar')+'</button>')+'</article>';
   }).join('')||'<p>No hay versiones.</p>';
   for(const b of el('versions').querySelectorAll('[data-review]'))b.onclick=()=>{if(!pending)review(versions.find(v=>v.id===b.dataset.review))};
 }
@@ -134,11 +163,11 @@ el('cancel-review').onclick=()=>{if(!pending)closeReview()};
 el('layer-form').onsubmit=action(el('layer-form').querySelector('button'),async()=>{
   closeReview();const form=el('layer-form'),file=form.elements.file.files[0];
   if(!file||file.size>=100*1024**2)throw Error('Usa un GeoPackage menor de 100 MB.');
-  const payload=new FormData(form);message('Validando geometrías, campos y estadísticas…');
+  const payload=new FormData(form);payload.set('base_id',active?.id||'');message('Validando geometrías, campos y estadísticas…');
   const result=await api('/api/admin/layers/preview',{method:'POST',body:payload});
-  const v={...result,id:result.version_id,created_at:new Date(),filename:file.name,status:'staged'};
+  const v={...result,id:result.version_id,created_at:new Date(),filename:result.stats.jalisco.fuente||file.name,status:'staged'};
   versions.unshift(v);renderVersions();
-  if(file!==form.elements.file.files[0]||form.elements.layer.value!==payload.get('layer')){
+  if(file!==form.elements.file.files[0]||['mode','layer','name','area_id'].some(k=>new FormData(form).get(k)!==payload.get(k))){
     message('La selección cambió. La versión anterior quedó en la lista de pendientes.');return;
   }
   review(v);message('Vista previa lista. La capa pública sigue sin cambios.');
@@ -148,9 +177,15 @@ el('commit').onclick=action(el('commit'),async()=>{
   if(dirty.size){message('Guarda o descarta los cambios de las fichas y documentos antes de cambiar la capa.',true);return}
   if(!v||!el('acknowledge').checked||!confirm('¿Aplicar '+v.filename+' al Atlas público? Se conservarán las versiones anteriores.'))return;
   const url='/api/admin/layers/'+(v.restore?v.id+'/restore':'commit');
+  if(v.restore&&!confirm('Se recuperará la capa general completa de esa fecha, incluidas todas las ANP. ¿Continuar?'))return;
   await api(url,{method:'POST',body:{version_id:v.id,expected_active:v.expected,reason:el('commit-reason').value.trim(),acknowledge_warnings:true}});
   closeReview();profileId='';docs=null;resetDocument();el('layer-form').reset();message('Capa activa actualizada. Recarga el mapa para consultarla.');
   await loadPanel();
+  const c=v.validation?.individual;
+  if(c&&!v.restore){
+    picker.value=c.area_id;el('document-area').value=c.area_id;
+    message(c.name+' ya está en la capa activa. Puedes completar su ficha y vincular documentos.');
+  }
 });
 const kinds=Object.fromEntries([...docForm.elements.kind.options].map(o=>[o.value,o.text]));
 for(const [value,label] of Object.entries(kinds))el('kind-filter').add(new Option(label,value));
@@ -254,10 +289,60 @@ async function loadSources(){
 function renderSources(){const folders=sourceData?.folders||[],q=el('source-search').value.toLocaleLowerCase('es'),verified=sourceData?.access_status==='verified_corporate';el('sources-summary').textContent=verified?`${folders.length} carpetas verificadas con ${sourceData.required_account}. ${sourceData.summary?.pdfs_found} PDFs encontrados; ${sourceData.summary?.associated_documents} vinculados a ${sourceData.summary?.areas_with_documents} áreas. Los permisos Drive son institucionales; revisar publicación por documento.`:`${folders.length} carpetas del Excel pendientes de acceso.`;el('source-list').innerHTML='<table><thead><tr><th>Área / fila Excel</th><th>PDFs localizados</th><th>Carpeta de consulta</th></tr></thead><tbody>'+folders.filter(f=>(f.anp+' '+f.type+' '+(f.files||[]).map(d=>d.title).join(' ')).toLocaleLowerCase('es').includes(q)).map(f=>`<tr><td><strong>${escape(f.anp)}</strong><br>Fila ${escape(f.row)} · ${escape(f.level)}<br>${escape(f.type)}<br><small>${escape((f.linked_areas||[]).join('; ')||'Sin asociación automática con la capa activa')}</small></td><td>${f.files?.length?`<details><summary>${f.files.length} PDFs de consulta</summary>${f.files.map(d=>`<div class="item"><a href="${escape(https(d.url))}" target="_blank" rel="noopener noreferrer">${escape(d.title)}</a><br><small>${(Number(d.size||0)/1048576).toFixed(1)} MB · acceso institucional</small></div>`).join('')}</details>`:(verified?'Sin PDFs localizados en esta carpeta':'Pendiente de acceso')}</td><td>${/^https:\/\/drive\.google\.com\//.test(f.url)?`<a href="${escape(f.url)}" target="_blank" rel="noopener noreferrer">Abrir carpeta en Drive</a>`:'Enlace por revisar'}<br>${verified?'Acceso corporativo verificado':'Pendiente de acceso'}</td></tr>`).join('')+'</tbody></table>'}
 el('source-search').oninput=renderSources;
 
+const access=el('user-access'), signup=el('new-user'), changeEmail=el('change-email');
+function cancelAccess(){access.hidden=true;access.reset();delete access.dataset.id}
+el('cancel-access').onclick=cancelAccess;
+async function loadUsers(){
+  const data=await api('/api/admin/users');
+  cancelAccess();
+  el('users').replaceChildren(...data.users.map(u=>{
+    const row=document.createElement('div'), label=document.createElement('strong'), info=document.createElement('small');
+    row.className='item';label.textContent=u.username+(u.id===data.current_id?' · Tú':'');
+    info.textContent=(u.enabled?'Activa':'Suspendida')+' · Alta '+date(u.created_at);
+    row.append(label,info);
+    if(u.id!==data.current_id){
+      const button=document.createElement('button');
+      button.textContent=u.enabled?'Suspender acceso':'Reactivar acceso';
+      button.onclick=()=>{
+        cancelAccess();access.dataset.id=u.id;access.dataset.enable=String(!u.enabled);
+        el('access-title').textContent=button.textContent+' · '+u.username;
+        access.hidden=false;access.elements.current_password.focus();
+      };
+      row.append(button);
+    }
+    return row;
+  }));
+}
+access.onsubmit=action(access.querySelector('button.primary'),async()=>{
+  const enabled=access.dataset.enable==='true';
+  try{
+    await api('/api/admin/users/'+access.dataset.id,{method:'PATCH',body:{enabled,current_password:access.elements.current_password.value}});
+    message(enabled?'Acceso reactivado.':'Acceso suspendido.');await loadUsers();
+  }finally{access.reset()}
+});
+signup.onsubmit=action(signup.querySelector('button'),async()=>{
+  const data=Object.fromEntries(new FormData(signup));
+  if(data.password!==data.repeat)throw Error('Las contraseñas de la nueva cuenta no coinciden.');
+  delete data.repeat;
+  if(!confirm('¿Dar permisos completos de administración a '+data.email+'?'))return;
+  try{
+    await api('/api/admin/users',{method:'POST',body:data});
+    signup.reset();message('Cuenta creada. La persona ya puede iniciar sesión.');await loadUsers();
+  }finally{signup.elements.current_password.value=''}
+});
+changeEmail.onsubmit=action(changeEmail.querySelector('button'),async()=>{
+  const data=Object.fromEntries(new FormData(changeEmail));
+  if(!confirm('¿Cambiar tu acceso a '+data.email+' y cerrar las otras sesiones?'))return;
+  try{
+    const r=await api('/api/admin/account',{method:'PATCH',body:data});
+    el('identity').textContent=' · '+r.username;changeEmail.elements.email.value=r.username;
+    message('Correo de acceso actualizado. Tu contraseña se conserva.');await loadAudit();
+  }finally{changeEmail.elements.current_password.value=''}
+});
 async function loadAudit(){
   const {events}=await api('/api/admin/audit');
-  const labels={login:'Inicio de sesión',document_updated:'Documento editado',document_created:'Documento registrado',document_unpublished:'Documento retirado',dataset_restored:'Capa restaurada',dataset_activated:'Capa activada',dataset_previewed:'Capa validada',area_profile_updated:'Ficha actualizada',password_changed:'Contraseña actualizada'};
-  el('audit').innerHTML=events.map(event=>'<div class="item"><strong>'+escape(labels[event.action]||event.action)+'</strong><small>'+date(event.at)+'</small><small>'+escape(event.object_id)+'</small></div>').join('');
+  const labels={admin_created:'Alta de administrador',admin_disabled:'Acceso suspendido',admin_enabled:'Acceso reactivado',admin_renamed:'Cambio de correo',login:'Inicio de sesión',document_updated:'Documento editado',document_created:'Documento registrado',document_unpublished:'Documento retirado',dataset_restored:'Capa restaurada',dataset_activated:'Capa activada',dataset_previewed:'Capa validada',area_profile_updated:'Ficha actualizada',password_changed:'Contraseña actualizada'};
+  el('audit').innerHTML=events.map(event=>'<div class="item"><strong>'+escape(labels[event.action]||event.action)+'</strong><small>'+date(event.at)+'</small><small>'+escape(event.actor||'Sistema')+'</small><small>'+escape(event.account||event.object_id)+'</small></div>').join('');
 }
 el('password-form').onsubmit=action(el('password-form').querySelector('button'),async()=>{
   await api('/api/admin/password',{method:'POST',body:Object.fromEntries(new FormData(el('password-form')))});

@@ -335,3 +335,100 @@ def test_lossless_public_cache_and_stale_admin_writes(env):
     assert client.patch(endpoint,json={'source_url':''},headers=headers).status_code==422
     assert public.get('/api/documents').json['documents']==[]
     assert client.get('/api/admin/overview').json['documents']==1
+
+
+def test_admin_accounts_same_rights_session_revocation_and_rename(env):
+    app, client, headers, tmp_path = env
+    guest=app.test_client()
+    url='/api/admin/users'
+    current='test-password-123456'
+    account={'email':'Equipo@example.org','password':'independent-password-001','current_password':current}
+    assert guest.get(url).status_code==401
+    assert client.post(url,json=account).status_code==403
+    assert client.post(url,json={**account,'current_password':'incorrect'},headers=headers).status_code==403
+    assert client.post(url,json={**account,'email':'malformed'},headers=headers).status_code==422
+    response=client.post(url,json=account,headers=headers)
+    assert response.status_code==201
+    assert client.post(url,json={**account,'email':'equipo@example.org'},headers=headers).status_code==409
+    second=response.json['id']
+    listing=client.get(url).json
+    assert len(listing['users'])==2 and all('password_hash' not in u for u in listing['users'])
+    def login(user,pwd):
+        return guest.post('/api/admin/login',json={'username':user,'password':pwd},
+                          headers={'X-CSRF-Token':guest.get('/api/admin/session').json['csrf_token']})
+    assert login(account['email'],account['password']).status_code==200
+    assert guest.get(url).status_code==guest.get('/api/admin/layers/versions').status_code==200
+    data={'enabled':False,'current_password':current}
+    assert client.patch(url+'/'+listing['current_id'],json=data,headers=headers).status_code==422
+    assert client.patch(url+'/'+second,json=data,headers=headers).status_code==200
+    assert guest.get(url).status_code==401
+    assert login(account['email'],account['password']).status_code==401
+    assert client.patch(url+'/'+second,json={**data,'enabled':True},headers=headers).status_code==200
+    assert login(account['email'],account['password']).status_code==200
+    change={'email':'atlas@example.org','current_password':current}
+    assert client.patch('/api/admin/account',json=change,headers=headers).status_code==200
+    assert client.get('/api/admin/session').json['username']==change['email']
+    guest=app.test_client()
+    assert login('tester',current).status_code==401
+    assert login(change['email'],current).status_code==200
+    assert guest.get(url).json['current_id']==listing['current_id']
+
+
+def test_individual_layers_and_overlap(env):
+    app, client, headers, tmp_path = env
+    layer=tmp_path/'all.gpkg'
+    gpkg(layer,[('Área Uno','Jalisco'),('Área Dos','Jalisco'),('Área Uno','Colima')])
+    base=preview(client,headers,layer).json['version_id']
+    assert activate(client,headers,base,True).status_code==200
+    public=app.test_client()
+    original=public.get('/api/catalog').json
+    uid=next(a['id'] for a in original['areas'] if a['name']=='Área Uno')
+    original_features=client.get('/api/layer?scope=all&detail=full').json['features']
+    edit=tmp_path/'edit.gpkg'
+    edit.write_bytes(public.get('/api/areas/'+uid+'/layer.gpkg').data)
+    with sqlite3.connect(edit) as db:
+        db.execute("UPDATE anp SET ZONA='Sin asignar',SUBZONA='N/A'")
+    def partial(path,mode='replace',area=uid,name='',version=base):
+        return client.post('/api/admin/layers/preview',data={'file':(io.BytesIO(path.read_bytes()),path.name),
+            'mode':mode,'area_id':area,'name':name,'base_id':version},headers=headers)
+    assert preview(client,headers,edit).status_code==422
+    assert partial(layer).status_code==422
+    assert partial(edit,area='other').status_code==422
+    assert partial(edit,'create',name='Área Uno').status_code==422
+    assert partial(edit,version='stale').status_code==409
+    assert client.patch('/api/admin/areas/'+uid+'/profile',json={'instrument':'Decreto previo'},headers=headers).status_code==200
+    assert client.post('/api/admin/documents',headers=headers,json={'area_id':uid,'kind':'decreto','title':'Instrumento','source_url':'https://example.org/a.pdf'}).status_code==201
+    proposal=partial(edit)
+    assert proposal.status_code==201,proposal.json
+    assert proposal.json['validation']['individual']['adjusted']==2
+    create=tmp_path/'create.gpkg'
+    gpkg(create,[('Área nueva','Jalisco')])
+    with sqlite3.connect(create) as db:
+        db.execute("UPDATE anps SET TIPO='Sitio Ramsar', ZONA='Sin asignar',SUBZONA='Sin asignar'")
+    early=partial(create,'create',name='Área nueva').json['version_id']
+    with database(app.config['DATA_DIR']) as db:
+        assert db.execute('select count(*) from areas').fetchone()[0]==2
+    assert public.get('/api/catalog').json==original
+    updated=proposal.json['version_id']
+    assert activate(client,headers,updated,True).status_code==200
+    assert activate(client,headers,early,True).status_code==409
+    assert public.get('/api/areas/'+uid+'/layer.gpkg?version='+base).status_code==409
+    assert public.get('/api/areas/'+uid).json['decree']['instrument']=='Decreto previo'
+    assert client.get('/api/admin/documents').json['documents'][0]['area_id']==uid
+    revised=client.get('/api/layer?scope=all&detail=full').json['features']
+    assert revised[1:]==original_features[1:]
+    assert revised[0]['properties']['SUBZONA']=='Zona de Amortiguamiento'
+    ready=partial(create,'create',name='Área nueva',version=updated)
+    assert ready.status_code==201,ready.json
+    assert activate(client,headers,ready.json['version_id'],True).status_code==200
+    fresh=public.get('/api/catalog').json
+    assert fresh['stats']['union_ha']==original['stats']['union_ha']
+    assert fresh['stats']['traslape_ha']==pytest.approx(100)
+    assert fresh['stats']['n_esquemas']==3
+    assert client.get('/api/catalog?scope=all').json['stats']['n_features']==4
+    for path in ['general','detail?view=zoning','detail?view=subzones']:
+        features=public.get('/api/areas/'+path).json['features']
+        assert len(features)==3
+        assert next(f['properties'] for f in features if f['properties']['NOM_ANP']=='Área nueva')['SUBZONA']=='Sin asignar'
+    assert client.post('/api/admin/layers/'+base+'/restore',json={'reason':'Restaurar versión inicial','acknowledge_warnings':True},headers=headers).status_code==200
+    assert public.get('/api/catalog').json['stats']==original['stats']

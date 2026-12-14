@@ -1,5 +1,5 @@
 """Check that neighbouring classes stay distinct in colour and in print."""
-from services.area_pdf import SYMBOLS, texture_for
+from services.area_pdf import SYMBOLS, texture_for, symbol_entry
 
 
 def test_subzone_keys_do_not_depend_on_the_outline():
@@ -10,7 +10,10 @@ def test_subzone_keys_do_not_depend_on_the_outline():
                for _, _, _, texture in symbols.values())
     assert texture_for('subzones', 'Sin asignar') != texture_for('subzones', 'Zona de Amortiguamiento')
     assert texture_for('zoning', 'Zona de Amortiguamiento') is None
-    assert texture_for('subzones', 'Categoría futura') is None
+    # New GeoPackage categories now get a reproducible fill, shared with the map.
+    assert texture_for('subzones', 'Categoría futura') == 'grid'
+    assert symbol_entry('SUBZONA', 'Categoría futura')[0] in SYMBOLS['PALETTE']
+    assert 'Categoría futura' not in symbols
 
 
 def test_adjacent_subzones_have_different_patterns():

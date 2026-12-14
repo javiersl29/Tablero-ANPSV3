@@ -32,10 +32,15 @@ const ZONA_COL = Object.fromEntries(Object.entries(SYMBOLS.ZONA).map(([key,style
 const PALETTE = SYMBOLS.PALETTE;
 function paletteFor(key){
   const vals = uniq(P.map(p=>p[key])).filter(v=>v!==undefined&&v!==null).sort();
-  const m=Object.create(null); let i=0;
+  const m=Object.create(null);
   vals.forEach(v=>{
-    const fixed=SYMBOLS[key]?.[v]?.[0] || (key==='SUBZONA' && SYMBOLS.fallback[0]);
-    m[v]= fixed || PALETTE[i++%PALETTE.length];
+    const hash=Array.from(String(v)).reduce((n,c)=>(n*31+c.codePointAt(0))>>>0,0);
+    const color=PALETTE[hash%PALETTE.length];
+    if(key==='SUBZONA' && !Object.hasOwn(SYMBOLS.SUBZONA,v)){
+      const marks=['rise','fall','dots','grid','horizontal','vertical','cross'];
+      Object.defineProperty(SYMBOLS.SUBZONA,v,{value:[color,.68,[],marks[Math.floor(hash/PALETTE.length)%marks.length]],enumerable:true});
+    }
+    m[v]= SYMBOLS[key]?.[v]?.[0] || color;
   });
   if(m['Sin asignar']) m['Sin asignar']='#66717A';
   return m;

@@ -322,5 +322,683 @@
       [],
       "cross"
     ]
+  },
+  "TIPO": {
+    "ADVC": [
+      "#155D55",
+      0.55,
+      []
+    ],
+    "Formaciones naturales": [
+      "#4058A1",
+      0.55,
+      []
+    ],
+    "Formación Natural de Interés Estatal": [
+      "#AB501B",
+      0.55,
+      []
+    ],
+    "Paisaje Biocultural": [
+      "#83538F",
+      0.55,
+      []
+    ],
+    "Parque Ecológico": [
+      "#507533",
+      0.55,
+      []
+    ],
+    "Parque Estatal": [
+      "#A53857",
+      0.55,
+      []
+    ],
+    "Parque Nacional": [
+      "#187795",
+      0.55,
+      []
+    ],
+    "Reserva de la Biósfera": [
+      "#916819",
+      0.55,
+      []
+    ],
+    "Santuario": [
+      "#6657A1",
+      0.55,
+      []
+    ],
+    "Sitio Ramsar": [
+      "#396579",
+      0.55,
+      []
+    ],
+    "Zona de Protección Forestal y Faunica": [
+      "#718134",
+      0.55,
+      []
+    ],
+    "Zona de Recuperación Ambiental": [
+      "#984664",
+      0.55,
+      []
+    ],
+    "Zona de Restauración Ecológica": [
+      "#327E71",
+      0.55,
+      []
+    ],
+    "Zona de conservación": [
+      "#B25237",
+      0.55,
+      []
+    ],
+    "Zona de preservación": [
+      "#376CB4",
+      0.55,
+      []
+    ],
+    "Zona de recuperación": [
+      "#635D33",
+      0.55,
+      []
+    ],
+    "Área Estatal de Protección Hidrológica": [
+      "#803751",
+      0.55,
+      []
+    ],
+    "Área Municipal de Protección Hidrológica": [
+      "#30623C",
+      0.55,
+      []
+    ],
+    "Área de Protección de Flora y Fauna": [
+      "#87653F",
+      0.55,
+      []
+    ],
+    "Área de Protección de los Recursos Naturales": [
+      "#556E87",
+      0.55,
+      []
+    ]
+  },
+  "REGION": {
+    "Altos Norte": [
+      "#155D55",
+      0.55,
+      []
+    ],
+    "Altos Sur": [
+      "#4058A1",
+      0.55,
+      []
+    ],
+    "Centro": [
+      "#AB501B",
+      0.55,
+      []
+    ],
+    "Ciénega": [
+      "#83538F",
+      0.55,
+      []
+    ],
+    "Costa Norte": [
+      "#507533",
+      0.55,
+      []
+    ],
+    "Costa Sur": [
+      "#A53857",
+      0.55,
+      []
+    ],
+    "Norte": [
+      "#187795",
+      0.55,
+      []
+    ],
+    "Sierra Occidental": [
+      "#916819",
+      0.55,
+      []
+    ],
+    "Sierra de Amula": [
+      "#6657A1",
+      0.55,
+      []
+    ],
+    "Sin asignar": [
+      "#66717A",
+      0.55,
+      []
+    ],
+    "Sur": [
+      "#718134",
+      0.55,
+      []
+    ],
+    "Valles": [
+      "#984664",
+      0.55,
+      []
+    ]
+  },
+  "MUNICIPIO": {
+    "Acatic": [
+      "#155D55",
+      0.55,
+      []
+    ],
+    "Ahualulco de Mercado": [
+      "#4058A1",
+      0.55,
+      []
+    ],
+    "Amacueca": [
+      "#AB501B",
+      0.55,
+      []
+    ],
+    "Amatitán": [
+      "#83538F",
+      0.55,
+      []
+    ],
+    "Ameca": [
+      "#507533",
+      0.55,
+      []
+    ],
+    "Atemajac de Brizuela": [
+      "#A53857",
+      0.55,
+      []
+    ],
+    "Atengo": [
+      "#187795",
+      0.55,
+      []
+    ],
+    "Atenguillo": [
+      "#916819",
+      0.55,
+      []
+    ],
+    "Atotonilco El Alto": [
+      "#6657A1",
+      0.55,
+      []
+    ],
+    "Atoyac": [
+      "#396579",
+      0.55,
+      []
+    ],
+    "Autlán de Navarro": [
+      "#718134",
+      0.55,
+      []
+    ],
+    "Ayutla": [
+      "#984664",
+      0.55,
+      []
+    ],
+    "Bolaños": [
+      "#327E71",
+      0.55,
+      []
+    ],
+    "Cabo Corrientes": [
+      "#B25237",
+      0.55,
+      []
+    ],
+    "Casimirro Castillo": [
+      "#376CB4",
+      0.55,
+      []
+    ],
+    "Cañadas de Obregón": [
+      "#635D33",
+      0.55,
+      []
+    ],
+    "Chapala": [
+      "#803751",
+      0.55,
+      []
+    ],
+    "Chimaltitán": [
+      "#30623C",
+      0.55,
+      []
+    ],
+    "Chiquilistlán": [
+      "#87653F",
+      0.55,
+      []
+    ],
+    "Cihuatlán": [
+      "#556E87",
+      0.55,
+      []
+    ],
+    "Colotlán": [
+      "#155D55",
+      0.55,
+      []
+    ],
+    "Cuautilán de García Barragán": [
+      "#4058A1",
+      0.55,
+      []
+    ],
+    "Cuautla": [
+      "#AB501B",
+      0.55,
+      []
+    ],
+    "Cuquío": [
+      "#83538F",
+      0.55,
+      []
+    ],
+    "El Arenal": [
+      "#507533",
+      0.55,
+      []
+    ],
+    "El Grullo": [
+      "#A53857",
+      0.55,
+      []
+    ],
+    "El Limón": [
+      "#187795",
+      0.55,
+      []
+    ],
+    "El Salto": [
+      "#916819",
+      0.55,
+      []
+    ],
+    "Etzatlán": [
+      "#6657A1",
+      0.55,
+      []
+    ],
+    "Guachinango": [
+      "#396579",
+      0.55,
+      []
+    ],
+    "Guadalajara": [
+      "#718134",
+      0.55,
+      []
+    ],
+    "Gómez Farías": [
+      "#984664",
+      0.55,
+      []
+    ],
+    "Hostotipaquillo": [
+      "#327E71",
+      0.55,
+      []
+    ],
+    "Huejúcar": [
+      "#B25237",
+      0.55,
+      []
+    ],
+    "Ixtahuacán de los Membrillos": [
+      "#376CB4",
+      0.55,
+      []
+    ],
+    "Ixtlahuacán del Río": [
+      "#635D33",
+      0.55,
+      []
+    ],
+    "Jalostotitlán": [
+      "#803751",
+      0.55,
+      []
+    ],
+    "Jamay": [
+      "#30623C",
+      0.55,
+      []
+    ],
+    "Jocotepec": [
+      "#87653F",
+      0.55,
+      []
+    ],
+    "Juanacatlán": [
+      "#556E87",
+      0.55,
+      []
+    ],
+    "La Barca": [
+      "#155D55",
+      0.55,
+      []
+    ],
+    "La Huerta": [
+      "#4058A1",
+      0.55,
+      []
+    ],
+    "Lagos de Moreno": [
+      "#AB501B",
+      0.55,
+      []
+    ],
+    "Magdalena": [
+      "#83538F",
+      0.55,
+      []
+    ],
+    "Mascota": [
+      "#507533",
+      0.55,
+      []
+    ],
+    "Mexticacán": [
+      "#A53857",
+      0.55,
+      []
+    ],
+    "Mezquitic": [
+      "#187795",
+      0.55,
+      []
+    ],
+    "Mixtlán": [
+      "#916819",
+      0.55,
+      []
+    ],
+    "Ocotlán": [
+      "#6657A1",
+      0.55,
+      []
+    ],
+    "Poncitlán": [
+      "#396579",
+      0.55,
+      []
+    ],
+    "Puerto Vallarta": [
+      "#718134",
+      0.55,
+      []
+    ],
+    "San Cristobal de la Barranca": [
+      "#984664",
+      0.55,
+      []
+    ],
+    "San Gabriel": [
+      "#327E71",
+      0.55,
+      []
+    ],
+    "San Juanito de Escobedo": [
+      "#B25237",
+      0.55,
+      []
+    ],
+    "San Martín Hidalgo": [
+      "#376CB4",
+      0.55,
+      []
+    ],
+    "San Martín de Bolaños": [
+      "#635D33",
+      0.55,
+      []
+    ],
+    "San Sebastián del Oeste": [
+      "#803751",
+      0.55,
+      []
+    ],
+    "Santa María de los Ángeles": [
+      "#30623C",
+      0.55,
+      []
+    ],
+    "Sayula": [
+      "#87653F",
+      0.55,
+      []
+    ],
+    "Sin asignar": [
+      "#66717A",
+      0.55,
+      []
+    ],
+    "Tala": [
+      "#155D55",
+      0.55,
+      []
+    ],
+    "Talpa de Allende": [
+      "#4058A1",
+      0.55,
+      []
+    ],
+    "Tapalpa": [
+      "#AB501B",
+      0.55,
+      []
+    ],
+    "Techaluta de Montenegro": [
+      "#83538F",
+      0.55,
+      []
+    ],
+    "Tecolotlán": [
+      "#507533",
+      0.55,
+      []
+    ],
+    "Tenamaxtlán": [
+      "#A53857",
+      0.55,
+      []
+    ],
+    "Teocaltiche": [
+      "#187795",
+      0.55,
+      []
+    ],
+    "Teocuitatlán de Corona": [
+      "#916819",
+      0.55,
+      []
+    ],
+    "Tepatitlán de Morelos": [
+      "#6657A1",
+      0.55,
+      []
+    ],
+    "Tequila": [
+      "#396579",
+      0.55,
+      []
+    ],
+    "Teuchitlán": [
+      "#718134",
+      0.55,
+      []
+    ],
+    "Tizapán El Alto": [
+      "#984664",
+      0.55,
+      []
+    ],
+    "Tlajomulco de Zúñiga": [
+      "#327E71",
+      0.55,
+      []
+    ],
+    "Tolimán": [
+      "#B25237",
+      0.55,
+      []
+    ],
+    "Tomatlán": [
+      "#376CB4",
+      0.55,
+      []
+    ],
+    "Tonalá": [
+      "#635D33",
+      0.55,
+      []
+    ],
+    "Tonila": [
+      "#803751",
+      0.55,
+      []
+    ],
+    "Tuxcacuesco": [
+      "#30623C",
+      0.55,
+      []
+    ],
+    "Tuxcueca": [
+      "#87653F",
+      0.55,
+      []
+    ],
+    "Tuxpan": [
+      "#556E87",
+      0.55,
+      []
+    ],
+    "Villa Corona": [
+      "#155D55",
+      0.55,
+      []
+    ],
+    "Villa Guerrero": [
+      "#4058A1",
+      0.55,
+      []
+    ],
+    "Villa Hidalgo": [
+      "#AB501B",
+      0.55,
+      []
+    ],
+    "Villa Purificación": [
+      "#83538F",
+      0.55,
+      []
+    ],
+    "Yahualica de González Gallo": [
+      "#507533",
+      0.55,
+      []
+    ],
+    "Zacoalco de Torres": [
+      "#A53857",
+      0.55,
+      []
+    ],
+    "Zapopan": [
+      "#187795",
+      0.55,
+      []
+    ],
+    "Zapotitlán de Vadillo": [
+      "#916819",
+      0.55,
+      []
+    ],
+    "Zapotlanejo": [
+      "#6657A1",
+      0.55,
+      []
+    ],
+    "Zapotlán El Grande": [
+      "#396579",
+      0.55,
+      []
+    ]
+  },
+  "JIMA": {
+    "AIPROMADES": [
+      "#155D55",
+      0.55,
+      []
+    ],
+    "JIAN": [
+      "#4058A1",
+      0.55,
+      []
+    ],
+    "JIAS": [
+      "#AB501B",
+      0.55,
+      []
+    ],
+    "JICOSUR": [
+      "#83538F",
+      0.55,
+      []
+    ],
+    "JIDELAA": [
+      "#507533",
+      0.55,
+      []
+    ],
+    "JIMAL": [
+      "#A53857",
+      0.55,
+      []
+    ],
+    "JIMAV": [
+      "#187795",
+      0.55,
+      []
+    ],
+    "JINOR": [
+      "#916819",
+      0.55,
+      []
+    ],
+    "JIRA": [
+      "#6657A1",
+      0.55,
+      []
+    ],
+    "JIRCO": [
+      "#396579",
+      0.55,
+      []
+    ],
+    "JISOC": [
+      "#718134",
+      0.55,
+      []
+    ],
+    "Sin asignar": [
+      "#66717A",
+      0.55,
+      []
+    ]
   }
 }
