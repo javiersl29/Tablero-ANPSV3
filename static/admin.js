@@ -257,9 +257,24 @@ docForm.onsubmit=action(docForm.querySelector('button.primary'),async()=>{
 async function loadProfile(){
   const id=picker.value, current=++seq,submit=profile.querySelector('button.primary');
   submit.disabled=true;profileId='';revision=null;
+  const internal=el('profile-internal'), sources=el('profile-sources');
+  internal.hidden=true;internal.open=false;sources.replaceChildren();
   if(!id)return;
   const [data,source]=await Promise.all([api('/api/areas/'+id+'?include_private=1'),api('/api/admin/documents?area_id='+id)]);
   if(current!==seq || picker.value!==id)return;
+  const origin=data.decree?.repository_source;
+  if(origin){
+    const note=document.createElement('p');
+    note.textContent=[origin.title,origin.sheet,origin.row?'Fila '+origin.row:''].filter(Boolean).join(' · ');
+    sources.append(note);
+  }
+  for(const f of data.original_sig||[]){
+    if(https(f.url)==='#')continue;
+    const a=document.createElement('a');
+    a.href=f.url;a.textContent=f.title||'Archivo SIG';a.target='_blank';a.rel='noopener noreferrer';
+    const row=document.createElement('p');row.append(a);sources.append(row);
+  }
+  internal.hidden=!sources.childElementCount;
   const options=source.documents.filter(d=>['decreto','programa_manejo','plan_manejo'].includes(d.kind)).map(d=>new Option(d.title,d.id));
   el('profile-source').replaceChildren(new Option('Seleccionar documento fuente',''),...options);
   for(const k of ['date','instrument','surface_ha','validity','status','municipalities','source_document_id'])profile.elements[k].value=data.decree?.[k]??'';

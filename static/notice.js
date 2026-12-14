@@ -1,6 +1,6 @@
 (() => {
   const dialog = document.getElementById('aviso');
-  const key = 'atlas.jalisco.aviso.v1';
+  const key = 'atlas.jalisco.aviso.v1.0.20261214';
   const open = () => {
     dialog.showModal();
     dialog.querySelector('.copy').scrollTop = 0;

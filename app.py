@@ -127,10 +127,12 @@ def create_app(test_config=None):
         with database(instance) as db:
             counts = dict(db.execute("SELECT area_id,COUNT(*) FROM documents WHERE status='published' AND public_access_verified=1 GROUP BY area_id").fetchall())
         result = [dict(area, document_count=counts.get(area['id'], 0)) for area in areas]
-        is_admin = bool(user())
+        # A signed-in user viewing the public map gets the same catalog as a visitor.
+        is_admin = scope == "all"
         stats = dict(active["stats"].get(scope, active["stats"]))
         if not is_admin:
             stats.pop('fuente', None)
+            stats.pop('area_method', None)
         version = {k: active[k] for k in (["id", "filename", "created_at", "status", "reason"] if is_admin else ["id", "created_at"])}
         response = jsonify(areas=result, stats=stats, validation=active["validation"] if is_admin else {}, version=version, scope=scope)
         if is_admin:
@@ -203,7 +205,25 @@ def create_app(test_config=None):
         include_private = request.args.get('include_private') == '1'
         if include_private and not user():
             abort(401)
-        response = jsonify(area=summary, decree=metadata, original_sig=original_sig if include_private else [], cartography={'crs':'EPSG:4326','measurement_crs':'EPSG:32613','scope':'Jalisco','formats':['GeoJSON','KML']})
+        if not include_private:
+            fields = ('official_name', 'category', 'administrative_level', 'date', 'instrument',
+                      'status', 'validity', 'verified', 'municipalities', 'surface_ha',
+                      'ecosystem', 'property_type', 'minimum_document_status', 'instrument_correction_source')
+            public = {k: metadata[k] for k in fields if k in metadata}
+            public['instrument_available'] = metadata.get('verified') is True or metadata.get('official_repository') is True
+            if not public['instrument_available']:
+                public.pop('surface_ha', None)
+                public.pop('municipalities', None)
+            if metadata.get('source_document_id'):
+                with database(instance) as db:
+                    source = db.execute("SELECT id FROM documents WHERE id=? AND area_id=? AND status='published' AND public_access_verified=1",
+                                        (metadata['source_document_id'], area_id)).fetchone()
+                if source:
+                    public['source_document_id'] = source['id']
+            metadata = public
+            summary = {k: v for k, v in summary.items() if k != 'surface_ha'}
+        response = jsonify(area=summary, decree=metadata, **({'original_sig': original_sig} if include_private else {}),
+                           cartography={'crs':'EPSG:4326','measurement_crs':'EPSG:32613','scope':'Jalisco','formats':['GeoJSON','KML']})
         if include_private:
             response.headers['X-Profile-Revision'] = revision
             response.headers['Cache-Control'] = 'no-store'
@@ -322,8 +342,10 @@ def create_app(test_config=None):
         d["preview_url"] = d["file_url"] or drive_preview(d["source_url"])
         d["has_file"] = bool(d.pop("file_name"))
         if not private:
-            d.pop("created_by", None)
-            d.pop("publication_note", None)
+            if d['has_file']:
+                d.pop('source_url', None)
+            return {k: d[k] for k in ('id','area_id','area_name','kind','title','document_state',
+                                      'has_file','file_url','preview_url','source_url') if k in d}
         return d
 
     @app.get("/api/documents")

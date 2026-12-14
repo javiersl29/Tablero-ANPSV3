@@ -157,6 +157,12 @@ def test_document_validation_visibility_and_revocation(env):
     draft_id = result.json["id"]
     assert public.get(f"/api/documents/{draft_id}/file").status_code == 404
     assert client.get(f"/api/documents/{draft_id}/file").mimetype == "application/pdf"
+    publish = {"status":"published","public_access_verified":True,"publication_note":"Revisión de acceso público"}
+    assert client.patch(f"/api/admin/documents/{draft_id}",json=publish,headers=headers).status_code == 200
+    public_copy = public.get("/api/documents").json["documents"][0]
+    assert public_copy['file_url'] == public_copy['preview_url'] == f"/api/documents/{draft_id}/file"
+    assert not {'source_url','publication_note','original_name','created_by'}.intersection(public_copy)
+    assert client.get('/api/documents').json == public.get('/api/documents').json
     result = client.post("/api/admin/documents", data={**body, "file": (io.BytesIO(b"%PDF-not-a-real-pdf"), "fake.pdf")}, headers=headers)
     assert result.status_code == 422
     assert client.post("/api/admin/documents", json={**body, "source_url": "javascript:alert(1)"}, headers=headers).status_code == 422
@@ -265,6 +271,25 @@ def test_area_general_geometry_pdf_and_profile_access(env):
     assert client.patch('/api/admin/areas/' + aid + '/profile', json=official, headers=headers).status_code == 200
     saved = public.get('/api/areas/' + aid).json['decree']
     assert saved['verified'] is True and saved['municipalities'] == 'Municipio del instrumento'
+    assert 'source_document_id' not in saved
+    import json
+    with database(app.config['DATA_DIR']) as db:
+        meta=json.loads(db.execute('SELECT metadata_json FROM area_profiles WHERE area_id=?',(aid,)).fetchone()[0])
+        meta.update(repository_source={'title':'INTERNAL_BOOK','sheet':'INTERNAL_SHEET','row':13},
+                    original_sig=[{'title':'INTERNAL_MAP','url':'https://example.org/internal.gpkg'}],
+                    reference='INTERNAL_BOOK',official_repository=True)
+        db.execute('UPDATE area_profiles SET metadata_json=? WHERE area_id=?',(json.dumps(meta),aid))
+    url='/api/areas/'+aid
+    assert public.get(url+'?include_private=1').status_code==401
+    private=client.get(url+'?include_private=1').json
+    assert private['original_sig']==meta['original_sig']
+    assert private['decree']['repository_source']==meta['repository_source']
+    for viewer in (public,client):
+        detail=viewer.get(url).json
+        assert 'original_sig' not in detail and 'surface_ha' not in detail['area']
+        assert detail['area']['coverage_ha']>0 and detail['decree']['surface_ha']==123.45
+        assert not {'reference','repository_source','official_repository','source_document_id'}.intersection(detail['decree'])
+        assert viewer.get('/api/catalog').json == public_catalog
     other = next(f['properties']['area_id'] for f in general['features'] if f['properties']['area_id'] != aid)
     assert client.patch('/api/admin/areas/' + other + '/profile', json=official, headers=headers).status_code == 422
     for view in ['general', 'zoning', 'subzones']:
@@ -282,6 +307,9 @@ def test_area_general_geometry_pdf_and_profile_access(env):
         assert 'Decreto de prueba' in text and 'Cartografía y archivos SIG' in text
         assert 'source.gpkg' not in text
         assert 'INTERNAL_SOURCE_DO_NOT_PRINT' not in text
+        assert 'INTERNAL_BOOK' not in text and 'INTERNAL_SHEET' not in text and 'INTERNAL_MAP' not in text
+        assert 'Superficie geométrica' in text and 'Suma de superficies' not in text
+        assert text.count('Superficie del instrumento') == 1
         assert 'dictamen técnico o jurídico' in text
         assert 'revisión y actualización' in text
         assert 'areasnaturales.semadet@jalisco.gob.mx' in text

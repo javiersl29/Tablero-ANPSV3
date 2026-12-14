@@ -4,7 +4,7 @@ h1,h2,h3,strong,b,.brand-identity,.kpi .v,.atlas-bar-number,.ip-name{font-family
 button,input,select,a,summary{touch-action:manipulation}
 :focus-visible{outline:3px solid #963f00!important;outline-offset:2px}
 body:has(dialog[open]),body:has(#filtersCol.open){overflow:hidden}
-#aviso{margin:auto;border:0;background:#fff;color:var(--ink);padding:0;width:min(586px,calc(100% - 24px));max-height:calc(100dvh - 26px);border-radius:9px;overflow:hidden;box-shadow:0 14px 48px #102a2e33}
+#aviso{margin:auto;border:0;background:#fff;color:var(--ink);padding:0;width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 26px);border-radius:9px;overflow:hidden;box-shadow:0 14px 48px #102a2e33}
 #aviso[open]{display:flex;flex-direction:column}
 #aviso::backdrop{background:rgba(20,40,46,.60)}
 #aviso header,#aviso footer{background:white;margin:0;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;color:var(--ink2)}
@@ -30,7 +30,22 @@ header.top{padding:12px 24px;background:#fff;border-bottom:1px solid var(--line)
 .layout{align-items:stretch}
 .layout>.col.mapcol,.layout>.analysis-dock,.layout>.atlas-query,.layout>.area-map-modes,.layout>details{width:100%;max-width:none;min-width:0}
 .atlas-overview{padding:12px 24px}
-.kpi-row[data-expanded=true] .kpi:nth-child(4) .l:after{content:none}
+.kpi .l{height:auto;overflow:visible;line-height:1.4;text-wrap:balance}
+.kpi .v small{font-size:.63em;font-weight:500;letter-spacing:0}
+.kpi-scope{display:block;font-size:11px;color:var(--primary);font-weight:500}
+#summary-note{font-size:13px;margin:0;padding:12px 0 0;border-top:1px solid var(--line);line-height:1.6}
+#summary-note strong{color:var(--ink)}
+#summary-toggle[aria-expanded=true] span{display:inline-block;transform:rotate(180deg)}
+@media (min-width:761px) and (max-width:980px){
+  .kpi-row[data-expanded=true]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:480px){
+  #kpis:not([data-expanded=true]){grid-template-columns:1.12fr 1.32fr .85fr}
+  #kpis .kpi{align-items:flex-start}
+  #kpis .kpi .l{overflow-wrap:anywhere}
+  #kpis .kpi .v{font-size:clamp(15px,4.5vw,19px)}
+  #summary-note{font-size:12px}
+}
 .kpi .kico{background:#eef5f4!important;color:var(--primary)!important;border-radius:4px}
 .kpi .v{font-weight:600;font-variant-numeric:tabular-nums}
 .atlas-query{padding:8px 24px;gap:12px;border-top:1px solid var(--line)}

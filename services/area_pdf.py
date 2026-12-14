@@ -214,13 +214,11 @@ def build_pdf(summary, legal, documents, features, view, logo_path, base_url):
     if official:
         story.append(facts([('Denominación del instrumento', legal.get('official_name') or summary['name']), ('Nivel administrativo', legal.get('administrative_level')), ('Categoría', legal.get('category')), ('Superficie del instrumento', fmt(legal.get('surface_ha')))]))
         story.append(p('Municipios del instrumento: '+str(legal.get('municipalities') or 'No disponible'), 'AtlasBody'))
-        provenance = legal.get('repository_source', {})
-        story.append(p('Fuente: '+(provenance.get('title', '')+' · '+provenance.get('sheet', '')+' · fila '+str(provenance.get('row', '')) if legal.get('official_repository') else 'Documento fuente cotejado en Administración')+'. El ámbito del instrumento puede abarcar otras entidades.', 'AtlasSmall'))
     else:
-        story.append(p('Datos del instrumento pendientes de captura. Consulta la cartografía y los documentos de referencia.', 'AtlasSmall'))
+        story.append(p('Información del instrumento pendiente de validación.', 'AtlasSmall'))
     view_label = {'general':'Contorno general', 'zoning':'Zonificación', 'subzones':'Subzonificación'}[view]
     story += [section('Mapa del ANP · '+view_label), AreaMap(features, view=view), Spacer(1, 5)]
-    story.append(p('Ámbito Jalisco. Contorno derivado de la unión de los registros disponibles; no sustituye el plano del instrumento legal. La ausencia de atributos de zona no acredita ausencia de un Programa de Manejo.', 'AtlasSmall'))
+    story.append(p('Los límites representados en el mapa corresponden al territorio de Jalisco. Para conocer la delimitación oficial, consulte el instrumento jurídico aplicable.', 'AtlasSmall'))
     if view != 'general':
         keys = sorted({f['properties']['ZONA' if view == 'zoning' else 'SUBZONA'] for f in features})
         story.append(p('Leyenda', 'AtlasSmall'))
@@ -228,12 +226,8 @@ def build_pdf(summary, legal, documents, features, view, logo_path, base_url):
                       colWidths=[38, 477], hAlign='LEFT')
         table.setStyle(TableStyle([('VALIGN', (0,0), (-1,-1), 'MIDDLE')]))
         story.append(table)
-    story += [section('01 · Decreto, certificado o instrumento de conservación'), facts([('Fecha de referencia', reference_date(legal.get('date'))), ('Publicación / instrumento', legal.get('instrument')), ('Superficie del instrumento', fmt(legal.get('surface_ha'))), ('Vigencia registrada', legal.get('validity')), ('Estado registrado', legal.get('status'))])]
-    story.append(p('Datos de referencia del repositorio institucional; su transcripción no certifica la vigencia jurídica. La superficie del instrumento puede incluir territorio fuera de Jalisco.', 'AtlasSmall'))
-    decrees = [d for d in documents if d['kind'] == 'decreto']
-    story.append(p('Documentos legales públicos: '+('; '.join(d['title'] for d in decrees) if decrees else 'Sin documento público verificado vinculado.'), 'AtlasSmall'))
-    story += [section('02 · Cartografía y archivos SIG'), facts([('Municipios en la capa', ', '.join(summary['MUNICIPIO'])), ('Nivel administrativo en la capa', ' · '.join(summary['ADMIN'])), ('Modalidad en la capa', ' · '.join(summary['TIPO'])), ('Cobertura geométrica en Jalisco', fmt(summary['coverage_ha'])), ('Suma de superficies de origen', fmt(summary['surface_ha'])), ('Registros cartográficos', str(summary['records'])), ('Zonas / subzonas registradas', f"{len([x for x in summary['ZONA'] if x != 'Sin asignar'])} / {len([x for x in summary['SUBZONA'] if x != 'Sin asignar'])}"), ('Formatos de descarga', 'GeoJSON y KML · WGS84 (EPSG:4326)')])]
-    story.append(p('La suma de atributos puede incluir superposiciones. La cobertura geométrica corresponde a la unión de los polígonos y no equivale a la superficie decretada.', 'AtlasSmall'))
+    story += [section('01 · Decreto, certificado o instrumento de conservación'), facts([('Fecha de referencia', reference_date(legal.get('date'))), ('Publicación / instrumento', legal.get('instrument')), ('Vigencia registrada', legal.get('validity')), ('Estado registrado', legal.get('status'))])]
+    story += [section('02 · Cartografía y archivos SIG'), facts([('Municipios en Jalisco', ', '.join(summary['MUNICIPIO'])), ('Nivel administrativo', ' · '.join(summary['ADMIN'])), ('Modalidad de conservación', ' · '.join(summary['TIPO'])), ('Superficie geométrica', fmt(summary['coverage_ha'])), ('Registros cartográficos', str(summary['records'])), ('Zonas / subzonas registradas', f"{len([x for x in summary['ZONA'] if x != 'Sin asignar'])} / {len([x for x in summary['SUBZONA'] if x != 'Sin asignar'])}"), ('Formatos de descarga', 'GeoJSON y KML · WGS84 (EPSG:4326)')])]
     for extension in ['geojson', 'kml']:
         url = base_url+f"api/areas/{summary['id']}/geometry.{extension}?view={view}"
         story.append(Paragraph(f'<link href="{escape(url, quote=True)}" color="#155D55">Descargar cartografía {extension.upper()}</link>', styles['AtlasBody']))
@@ -244,7 +238,6 @@ def build_pdf(summary, legal, documents, features, view, logo_path, base_url):
         url = base_url+f"api/documents/{item['id']}/file" if item.get('has_file') else item.get('source_url')
         title = escape(item['title'])
         story.append(Paragraph(f'<link href="{escape(url or base_url, quote=True)}" color="#155D55">{title}</link>', styles['AtlasBody']))
-    story.append(p('Ficha informativa para consulta e impresión. Los datos cartográficos y documentales corresponden a la versión disponible al generarla. No incluye documentación interna ni enlaces restringidos.', 'AtlasSmall'))
     notice=json.loads((Path(__file__).resolve().parents[1]/'static'/'informacion-publica.json').read_text(encoding='utf-8'))
     story.append(section(notice['title']))
     story.append(p(notice['body'], 'AtlasSmall'))

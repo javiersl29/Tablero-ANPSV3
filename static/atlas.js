@@ -2,11 +2,10 @@
 (async()=>{ 'use strict';
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function requestJSON(url){const response=await fetch(url,{credentials:'same-origin'});if(response.status===409)throw new Error('Cambió la capa activa. Recarga el Atlas para consultar la nueva versión.');if(!response.ok)throw new Error('No se pudo consultar '+url+' ('+response.status+').');return response.json();}
-const [CATALOG, MUN_GEO, SYMBOLS, documentSession] = await Promise.all([
+const [CATALOG, MUN_GEO, SYMBOLS] = await Promise.all([
   requestJSON('/api/catalog?scope=jalisco'),
   requestJSON('/api/municipalities'),
-  requestJSON('/static/symbology.json'),
-  requestJSON('/api/admin/session').catch(()=>({authenticated:false}))
+  requestJSON('/static/symbology.json')
 ]);
 const versionQuery='version='+encodeURIComponent(CATALOG.version?.id||'');
 const [GEO, GENERAL_GEO] = await Promise.all([
@@ -351,8 +350,8 @@ const KICO={
   est:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M4 21V8h16v13"/><path d="M8 21v-9"/><path d="M12 21v-9"/><path d="M16 21v-9"/></svg>',
   munp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>'
 };
-function kpiCard(ico,val,label,bg,fg,accent){
-  return `<div class="kpi${accent?' accent':''}"><div class="kico" style="background:${bg};color:${fg}">${KICO[ico]}</div><div><div class="v">${val}</div><div class="l">${label}</div></div></div>`;
+function kpiCard(ico,val,label,bg,fg,accent,scope=''){
+  return `<div class="kpi${accent?' accent':''}"><div class="kico" style="background:${bg};color:${fg}">${KICO[ico]}</div><div><div class="v">${val}${ico==='area'?' <small>ha</small>':''}</div><div class="l">${label}</div>${scope?'<span class="kpi-scope">'+scope+'</span>':''}</div></div>`;
 }
 const DOM_ADMIN=(()=>{
   const acc={};
@@ -376,14 +375,17 @@ function updateKPIs(feats){
   const fed=cnt('Federal');
   const est=cnt('Estatal');
   const munp=cnt('Municipal');
+  const all=feats.length===F.length;
+  const total='Superficie de conservación';
+  const sum='Superficie bajo esquema de conservación';
   document.getElementById('kpis').innerHTML=
-    kpiCard('shield',esq,'Áreas de conservación','#E3F2EC','#1E6F5C',false)+
-    kpiCard('area',fmtHa(feats.length===F.length?STATS.union_ha:sup),feats.length===F.length?'Cobertura de Jalisco sin traslapes (ha)':'Suma con traslapes (ha)','#E3F2EC','#1E6F5C',true)+
+    kpiCard('shield',esq,'Modalidades de conservación','#E3F2EC','#1E6F5C',false)+
+    kpiCard('area',fmtHa(all?STATS.union_ha:sup),all?total:sum,'#E3F2EC','#1E6F5C',true,all?'':'Selección actual')+
     kpiCard('mun',mun,'Municipios','#FDF1DC','#B45309',false)+
-    kpiCard('area',fmtHa(feats.length===F.length?sup:STATS.union_ha),feats.length===F.length?'Suma con traslapes (ha)':'Cobertura estatal sin traslapes (ha)','#E8EEF7','#1F5AA6',false)+
-    kpiCard('fed',fed,'Áreas federales*','#E8EEF7','#1F5AA6',false)+
-    kpiCard('est',est,'Áreas estatales*','#E3F2EC','#1E6F5C',false)+
-    kpiCard('munp',munp,'Áreas municipales*','#FDF1DC','#B45309',false);
+    kpiCard('area',fmtHa(all?sup:STATS.union_ha),all?sum:total,'#E8EEF7','#1F5AA6',false,all?'':'Total estatal')+
+    kpiCard('fed',fed,'Áreas federales','#E8EEF7','#1F5AA6',false)+
+    kpiCard('est',est,'Áreas estatales','#E3F2EC','#1E6F5C',false)+
+    kpiCard('munp',munp,'Áreas municipales','#FDF1DC','#B45309',false);
 }
 
 /* ---------- table ---------- */
@@ -1804,11 +1806,10 @@ let activeContext='ADMIN',selectedProperties=null,atlasMetric='sup',mapView='gen
 const legacyFiltered=filtered;filtered=function(){const rows=legacyFiltered();return isolatedAreaId?rows.filter(f=>f.properties.area_id===isolatedAreaId):rows};
 const contextNames={ADMIN:'Nivel administrativo',TIPO:'Tipo',REGION:'Región',ZONA:'Zona de manejo',SUBZONA:'Subzona',MUNICIPIO:'Municipio',JIMA:'JIMA'};
 
-const documentEndpoint=documentSession.authenticated?'/api/admin/documents':'/api/documents';
-if(documentSession.authenticated){document.querySelector('.library-note').textContent='Vista administrativa: incluye instrumentos internos pendientes de revisión. Los enlaces Drive pueden requerir tu cuenta institucional. La consulta pública muestra únicamente documentos públicos verificados.';const badge=document.createElement('span');badge.className='scope-label';badge.textContent='Sesión administrativa · repositorio institucional';document.querySelector('.atlas-query').append(badge);}
+const documentEndpoint='/api/documents';
 const stateKeys={ADMIN:'admin',TIPO:'tipo',REGION:'region',ZONA:'zona',SUBZONA:'subzona',MUNICIPIO:'mun',JIMA:'jima'};
 document.getElementById('kpis').dataset.expanded='false';
-const summaryNote=document.createElement('p');summaryNote.id='summary-note';summaryNote.className='scope-note';summaryNote.hidden=true;summaryNote.textContent='La cobertura estatal cuenta una sola vez cada superficie bajo esquema de conservación en Jalisco. La suma de los registros filtrados puede contar zonas superpuestas más de una vez. *El nivel de cada área se determina por mayoría de registros.';document.querySelector('.atlas-overview').append(summaryNote);
+const summaryNote=document.createElement('p');summaryNote.id='summary-note';summaryNote.className='scope-note';summaryNote.hidden=true;summaryNote.innerHTML='La <strong>superficie bajo esquema de conservación</strong> suma las superficies registradas en las modalidades seleccionadas. Cuando varias modalidades coinciden en un mismo territorio, la superficie común se contabiliza en cada una de ellas. La <strong>superficie de conservación</strong> representa la extensión total del territorio de Jalisco sujeta a conservación y contabiliza una sola vez las superficies coincidentes.';document.querySelector('.atlas-overview').append(summaryNote);
 document.getElementById('summary-toggle').onclick=()=>{const row=document.getElementById('kpis'),open=row.dataset.expanded!=='true';row.dataset.expanded=String(open);summaryNote.hidden=!open;document.getElementById('summary-toggle').setAttribute('aria-expanded',String(open));setTimeout(refreshMapSize,30);};
 document.getElementById('close-filters').onclick=()=>setDrawer(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setDrawer(false)});
@@ -1816,10 +1817,7 @@ let queryTimer;
 document.getElementById('quick-query').oninput=e=>{clearTimeout(queryTimer);queryTimer=setTimeout(()=>{state.q=e.target.value;document.getElementById('q').value=state.q;tPage=0;apply();},160)};
 document.getElementById('quick-reset').onclick=()=>{document.getElementById('quick-query').value='';document.getElementById('reset').click()};
 const statusEl=document.getElementById('data-status');
-const sourceName=CATALOG.version?.filename||STATS.fuente||'Capa versionada';
-statusEl.innerHTML='<span><b>Jalisco · áreas de conservación</b></span><span>Selecciona un área para explorar su zonificación y consultar su ficha.</span>';
-document.getElementById('footsrc').textContent='SEMADET · Dirección de Áreas Naturales Protegidas y Especies Prioritarias';
-document.querySelectorAll('.app footer span').forEach(el=>{if(el.textContent.includes('Proyección original'))el.textContent='Cartografía e información para consulta pública.'});
+statusEl.innerHTML='<span><b>Jalisco · modalidades de conservación</b></span><span>Selecciona un área para explorar su zonificación y consultar su ficha.</span>';
 const mapModes=document.createElement('section');mapModes.className='area-map-modes';mapModes.setAttribute('aria-label','Nivel de detalle del mapa');mapModes.innerHTML='<div><b>Vista del mapa</b><span id="area-view-caption">Contornos generales de las ANP</span></div><nav><button data-map-view="general" aria-pressed="true">General</button><button data-map-view="zoning" disabled aria-pressed="false">Zonificación</button><button data-map-view="subzones" disabled aria-pressed="false">Subzonificación</button><button id="all-areas">Ver todas las ANP</button></nav>';document.querySelector('.atlas-query').after(mapModes);
 const analysis = document.querySelector('.analysis-dock');
 const analysisToggle = document.createElement('button');
@@ -1835,7 +1833,7 @@ analysisToggle.onclick=()=>{
 };
 analysis.before(analysisToggle);
 function refreshMapModes(){document.getElementById('quick-reset').hidden=!!isolatedAreaId;const banner=document.getElementById('isolation-banner');const name=isolatedAreaId?F.find(f=>f.properties.area_id===isolatedAreaId)?.properties.NOM_ANP:null;if(banner){banner.hidden=!isolatedAreaId;document.getElementById('isolation-label').textContent=name?'ANP aislada: '+name:'';}document.getElementById('all-areas').textContent=isolatedAreaId?'Ver todas las ANP ('+CATALOG.areas.length+')':'Ver todas las ANP';mapModes.querySelectorAll('[data-map-view]').forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed',String(b.dataset.mapView===mapView))});document.getElementById('area-view-caption').textContent=(mapView==='general'?'Contornos generales':mapView==='zoning'?'Zonificación':'Subzonificación')+' · '+(name||'Todas las ANP que coinciden con los filtros');}
-function changeMapView(view,isolateFromSheet=false){map.closePopup();if(isolateFromSheet&&selectedProperties)isolateSelection(true);mapView=view;activeContext=view==='general'?'ADMIN':view==='zoning'?'ZONA':'SUBZONA';colorBy=activeContext;zonaLevel=view==='subzones'?'SUBZONA':'ZONA';document.getElementById('color-select').value=colorBy;document.querySelectorAll('.analysis-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.context===activeContext)));drawMap(filtered());refreshMapModes();renderCompactChart();if(selectedProperties && sheetDialog.open)renderSelection(selectedProperties);}
+function changeMapView(view,isolateFromSheet=false){map.closePopup();if(isolateFromSheet&&selectedProperties)isolateSelection(true);mapView=view;activeContext=view==='general'?'ADMIN':view==='zoning'?'ZONA':'SUBZONA';colorBy=activeContext;zonaLevel=view==='subzones'?'SUBZONA':'ZONA';document.getElementById('color-select').value=colorBy;document.querySelectorAll('.analysis-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.context===activeContext)));drawMap(filtered());refreshMapModes();renderCompactChart();;}
 mapModes.querySelectorAll('[data-map-view]').forEach(b=>b.onclick=()=>changeMapView(b.dataset.mapView));
 const originalFilterReset=document.getElementById('reset').onclick;
 function clearCriteria() {
@@ -1874,7 +1872,7 @@ function renderCompactChart(){
  wrap.querySelectorAll('button').forEach(b=>b.onclick=()=>{const sk=stateKeys[key],label=b.dataset.value;if(state[sk].has(label))state[sk].delete(label);else state[sk].add(label);document.querySelectorAll('#f-'+sk+' input').forEach(cb=>cb.checked=state[sk].has(cb.value));document.querySelectorAll('#f-admin button').forEach(cb=>cb.setAttribute('aria-pressed',String(state.admin.has(cb.dataset.val))));apply()});
  card.querySelector('.atlas-chart-unit').textContent=`${contextNames[key]} · ${Math.min(rows.length,5)} de ${rows.length} categorías`;
 }
-function setContext(key){map.closePopup();activeContext=key;colorBy=key;mapView=key==='ZONA'?'zoning':key==='SUBZONA'?'subzones':'general';zonaLevel=key==='SUBZONA'?'SUBZONA':'ZONA';refreshMapModes();document.getElementById('color-select').value=key;document.querySelectorAll('.analysis-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.context===key)));drawMap(filtered());renderCompactChart();if(selectedProperties && sheetDialog.open)renderSelection(selectedProperties);}
+function setContext(key){map.closePopup();activeContext=key;colorBy=key;mapView=key==='ZONA'?'zoning':key==='SUBZONA'?'subzones':'general';zonaLevel=key==='SUBZONA'?'SUBZONA':'ZONA';refreshMapModes();document.getElementById('color-select').value=key;document.querySelectorAll('.analysis-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.context===key)));drawMap(filtered());renderCompactChart();;}
 document.querySelectorAll('.analysis-tabs button').forEach(b=>b.onclick=()=>setContext(b.dataset.context));
 document.getElementById('color-select').onchange=e=>setContext(e.target.value);
 document.getElementById('analysis-metric').onchange=e=>{atlasMetric=e.target.value;adminMetric=atlasMetric;zonaMetric=atlasMetric;renderCompactChart();renderCompactChart()};
@@ -2108,7 +2106,7 @@ function tipContent(p) {
   return '<header>'+mapSwatch(p[colorBy])+'<div><strong>'+escapeHTML(p.NOM_ANP)+'</strong>'+
     '<span>'+escapeHTML(p.ADMIN || 'Sin asignar')+'</span></div></header><dl>'+fields+
     field(municipalities.length===1?'Municipio':'Municipios',municipality)+
-    (Number.isFinite(area)?field(p.coverage_ha!=null?'Cobertura SIG':'Superficie SIG',areaNumber.format(area)+' ha'):'')+
+    (Number.isFinite(area)?field(p.coverage_ha!=null?'Superficie geométrica':'Superficie del polígono',areaNumber.format(area)+' ha'):'')+
     '</dl><p hidden></p>';
 }
 function placeTerritoryTip() {
@@ -2230,42 +2228,62 @@ const displayed=byRecord?feats:mapView==='general'?GENERAL_GEO.features.filter(f
   if(anpVisible)layer.addTo(map);
   updateLegend();
 };
-function showObjectPopup(p,latlng){const concise=value=>{const text=String(value||'Sin asignar');return text.length>150?text.slice(0,147)+'…':text;};const row=(label,value)=>'<div class="object-popup-row"><span>'+escapeHTML(label)+'</span><b>'+escapeHTML(concise(value))+'</b></div>';const surface=Number(p.coverage_ha??p.SUPERFICIE);const html='<article class="object-popup"><small>'+escapeHTML(mapView==='general'?'POLÍGONO GENERAL':mapView==='zoning'?'ZONA SELECCIONADA':'SUBZONA SELECCIONADA')+'</small><h3>'+escapeHTML(p.NOM_ANP)+'</h3>'+row('Modalidad',p.TIPO)+row('Nivel administrativo',p.ADMIN)+row('Municipios',p.MUNICIPIO)+(mapView!=='general'?row('Zona',p.ZONA):'')+(mapView==='subzones'?row('Subzona',p.SUBZONA):'')+row(p.coverage_ha!=null?'Superficie cartográfica':'Superficie de referencia',Number.isFinite(surface)?surface.toLocaleString('es-MX',{maximumFractionDigits:2})+' ha':'No disponible')+'<p>Consulta el detalle y los documentos en la ficha del ANP.</p></article>';L.popup({className:'atlas-object-popup',maxWidth:350,minWidth:235,autoPan:true}).setLatLng(latlng).setContent(html).openOn(map);}
+function showObjectPopup(p,latlng){const concise=value=>{const text=String(value||'Sin asignar');return text.length>150?text.slice(0,147)+'…':text;};const row=(label,value)=>'<div class="object-popup-row"><span>'+escapeHTML(label)+'</span><b>'+escapeHTML(concise(value))+'</b></div>';const surface=Number(p.coverage_ha??p.SUPERFICIE);const html='<article class="object-popup"><small>'+escapeHTML(mapView==='general'?'POLÍGONO GENERAL':mapView==='zoning'?'ZONA SELECCIONADA':'SUBZONA SELECCIONADA')+'</small><h3>'+escapeHTML(p.NOM_ANP)+'</h3>'+row('Modalidad',p.TIPO)+row('Nivel administrativo',p.ADMIN)+row('Municipios',p.MUNICIPIO)+(mapView!=='general'?row('Zona',p.ZONA):'')+(mapView==='subzones'?row('Subzona',p.SUBZONA):'')+row(p.coverage_ha!=null?'Superficie geométrica':'Superficie del polígono',Number.isFinite(surface)?surface.toLocaleString('es-MX',{maximumFractionDigits:2})+' ha':'No disponible')+'<p>Consulta el detalle y los documentos en la ficha del ANP.</p></article>';L.popup({className:'atlas-object-popup',maxWidth:350,minWidth:235,autoPan:true}).setLatLng(latlng).setContent(html).openOn(map);}
 const legacyApply=apply;
-apply=function(){legacyApply();syncFilters();document.getElementById('quick-query').value=state.q;renderCompactChart();refreshMapModes();if(selectedProperties && sheetDialog.open)renderSelection(selectedProperties)};
+apply=function(){legacyApply();syncFilters();document.getElementById('quick-query').value=state.q;renderCompactChart();refreshMapModes();};
 closeInfoPanel=function(){document.getElementById('area-sheet-dialog')?.close()};
 function isolateSelection(zoom=true){if(!selectedProperties)return;isolatedAreaId=selectedProperties.area_id;for(const key of Object.values(stateKeys))state[key].clear();document.querySelectorAll('.multi input').forEach(c=>c.checked=false);document.querySelectorAll('#f-admin .chip').forEach(c=>c.setAttribute('aria-pressed','false'));state.supMin=supExtent[0];state.supMax=supExtent[1];clearTimeout(queryTimer);smin.value=0;smax.value=100;updRangeUI();state.q='';document.getElementById('q').value=state.q;apply();if(zoom){const fs=F.filter(f=>f.properties.area_id===isolatedAreaId);map.fitBounds(L.geoJSON({type:'FeatureCollection',features:fs}).getBounds(),{padding:[35,35],maxZoom:14});}}
 function areaRow(key,value){return `<div class="ip-row"><span class="k">${escapeHTML(key)}</span><span class="v">${escapeHTML(value)}</span></div>`;}
 const sheetDialog=document.createElement('dialog');sheetDialog.id='area-sheet-dialog';sheetDialog.setAttribute('aria-label','Ficha del área de conservación');document.body.append(sheetDialog);sheetDialog.append(document.getElementById('infoPanel'));
 const selectionColumn=document.querySelector('.selection-column');const reopen=document.createElement('button');reopen.id='reopen-area-sheet';reopen.className='btn primary';reopen.textContent='Consultar ficha del ANP';reopen.hidden=true;selectionColumn.append(reopen);reopen.onclick=()=>{renderSelection(selectedProperties);sheetDialog.showModal()};sheetDialog.addEventListener('click',e=>{if(e.target===sheetDialog)sheetDialog.close()});
-function renderSelection(p){const fs=F.filter(f=>f.properties.area_id===p.area_id),ps=fs.map(f=>f.properties),values=k=>[...new Set(ps.map(p=>p[k]))].join(' · '),footprint=GENERAL_GEO.features.find(g=>g.properties.area_id===p.area_id),areaTotal=ps.reduce((s,p)=>s+(p.SUPERFICIE||0),0);const panel=document.getElementById('infoPanel');panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.getElementById('ip-admin').textContent='FICHA DEL ÁREA DE CONSERVACIÓN';const body=document.getElementById('ip-body');body.scrollTop=0;body.innerHTML=`<small class="area-kicker">LECTURA DEL TERRITORIO · ${isolatedAreaId===p.area_id?'ANP AISLADA':'FICHA DEL ANP'}</small><h2 class="ip-name">${escapeHTML(p.NOM_ANP)}</h2><section class="official-summary"><h3>Información del instrumento oficial</h3><p>Consultando datos y documento fuente…</p></section><section class="area-documents"><h3>Decretos, programas de manejo y documentos de consulta</h3><div class="area-documents-results">Consultando documentos…</div></section><details class="area-cartography"><summary>Información cartográfica de referencia</summary>${areaRow('Municipios en la capa',values('MUNICIPIO'))}${areaRow('Modalidad en la capa',values('TIPO'))}${areaRow('Región / JIMA',values('REGION')+' / '+values('JIMA'))}${areaRow('Superficie registrada en la capa',fmtHa(areaTotal)+' ha')}${areaRow('Cobertura geométrica',fmtHa(footprint?.properties.coverage_ha||0)+' ha')}<p class="scope-note">Datos calculados o registrados en la capa; pueden diferir de los instrumentos oficiales. La suma puede incluir superposiciones.</p><div class="area-gis"></div></details><div class="area-detail-buttons"><button data-detail="zoning">Zonificación de esta ANP</button><button data-detail="subzones">Subzonificación de esta ANP</button></div>`;
+function renderSelection(p){const fs=F.filter(f=>f.properties.area_id===p.area_id),ps=fs.map(f=>f.properties),values=k=>[...new Set(ps.map(p=>p[k]))].join(' · '),footprint=GENERAL_GEO.features.find(g=>g.properties.area_id===p.area_id);const panel=document.getElementById('infoPanel');panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.getElementById('ip-admin').textContent='FICHA DEL ÁREA DE CONSERVACIÓN';const body=document.getElementById('ip-body');body.scrollTop=0;body.innerHTML=`<small class="area-kicker">LECTURA DEL TERRITORIO · ${isolatedAreaId===p.area_id?'ANP AISLADA':'FICHA DEL ANP'}</small><h2 class="ip-name">${escapeHTML(p.NOM_ANP)}</h2><section class="official-summary"><h3>Información del instrumento oficial</h3><p>Consultando datos y documento fuente…</p></section><section class="area-documents"><h3>Decretos, programas de manejo y documentos de consulta</h3><div class="area-documents-results">Consultando documentos…</div></section><details class="area-cartography"><summary>Información cartográfica de referencia</summary>${areaRow('Municipios en Jalisco',values('MUNICIPIO'))}${areaRow('Modalidad de conservación',values('TIPO'))}${areaRow('Región / JIMA',values('REGION')+' / '+values('JIMA'))}${areaRow('Superficie geométrica',Number.isFinite(footprint?.properties.coverage_ha)?areaNumber.format(footprint.properties.coverage_ha)+' ha':'No disponible')}<div class="area-gis"></div></details><div class="area-detail-buttons"><button data-detail="zoning">Zonificación de esta ANP</button><button data-detail="subzones">Subzonificación de esta ANP</button></div>`;
  body.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>{changeMapView(b.dataset.detail,true);sheetDialog.close()});
  const foot=document.getElementById('ip-foot');foot.innerHTML='<button type="button" class="btn primary" id="ip-isolate">Aislar ANP</button><button type="button" class="btn" id="ip-zoom">Centrar mapa</button><a class="btn area-pdf" id="ip-pdf">Descargar ficha PDF</a>';
  document.getElementById('ip-isolate').textContent=isolatedAreaId===p.area_id?'Salir del aislamiento':'Aislar ANP';document.getElementById('ip-isolate').onclick=()=>{if(isolatedAreaId===p.area_id)restoreAtlas();else isolateSelection();sheetDialog.close()};document.getElementById('ip-zoom').onclick=()=>{map.fitBounds(L.geoJSON({type:'FeatureCollection',features:fs}).getBounds(),{padding:[35,35],maxZoom:14});sheetDialog.close()};const pdf=document.getElementById('ip-pdf');pdf.href='/api/areas/'+encodeURIComponent(p.area_id)+'/sheet.pdf?view='+mapView;pdf.setAttribute('download','');
- analysis.hidden=false;analysisToggle.setAttribute('aria-expanded','true');reopen.hidden=false;reopen.textContent='Consultar ficha · '+p.NOM_ANP;if(isolatedAreaId===p.area_id){const gpkg=document.createElement('a');gpkg.id='ip-gpkg';gpkg.className='btn primary';gpkg.href='/api/areas/'+encodeURIComponent(p.area_id)+'/layer.gpkg';gpkg.setAttribute('download','');gpkg.textContent='Descargar GeoPackage';gpkg.title='Registros completos de esta ANP en el ámbito Jalisco, con zonas y subzonas y geometrías de origen';foot.append(gpkg)}if(!sheetDialog.open) {
-   const documents=requestJSON(documentEndpoint+'?area_id='+encodeURIComponent(p.area_id));
-   loadAreaDetails(p.area_id,body,documents);
-   loadAreaDocuments(p.area_id,body.querySelector('.area-documents-results'),documents);
- }refreshMapModes();
+ analysis.hidden=false;analysisToggle.setAttribute('aria-expanded','true');reopen.hidden=false;reopen.textContent='Consultar ficha · '+p.NOM_ANP;if(isolatedAreaId===p.area_id){const gpkg=document.createElement('a');gpkg.id='ip-gpkg';gpkg.className='btn primary';gpkg.href='/api/areas/'+encodeURIComponent(p.area_id)+'/layer.gpkg';gpkg.setAttribute('download','');gpkg.textContent='Descargar GeoPackage';gpkg.title='Registros completos de esta ANP en el ámbito Jalisco, con zonas y subzonas y geometrías de origen';foot.append(gpkg)}
+ const documents=requestJSON(documentEndpoint+'?area_id='+encodeURIComponent(p.area_id));
+ loadAreaDetails(p.area_id,body,documents);
+ loadAreaDocuments(p.area_id,body.querySelector('.area-documents-results'),documents);
+ refreshMapModes();
 }
 showInfoPanel=function(p){clearTerritoryTip();const raw=F.find(f=>f.properties.area_id===p.area_id);selectedProperties=raw?.properties||p;renderSelection(selectedProperties);if(!sheetDialog.open)sheetDialog.showModal()};
 let detailSequence=0;
-async function loadAreaDetails(id,body,documents){const seq=++detailSequence;try{const [d,docs]=await Promise.all([requestJSON('/api/areas/'+encodeURIComponent(id)+'?'+versionQuery+(documentSession.authenticated?'&include_private=1':'')),documents]);if(seq!==detailSequence||!body.isConnected||selectedProperties?.area_id!==id)return;const legal=d.decree||{},source=(docs.documents||[]).find(x=>x.id===legal.source_document_id),verified=legal.verified===true,repository=legal.official_repository===true,available=verified||repository;const target=body.querySelector('.official-summary');target.innerHTML='<h3>Información del instrumento oficial</h3>'+areaRow('Fuente',verified?'Documento fuente cotejado':repository?'Base oficial facilitada · Repositorio ANPs 30 x 30':'Pendiente de cotejo documental')+areaRow('Denominación oficial',legal.official_name||d.area.name)+areaRow('Categoría',legal.category||'No disponible')+areaRow('Nivel administrativo',legal.administrative_level||'No disponible')+areaRow('Superficie del instrumento',available&&legal.surface_ha!=null?Number(legal.surface_ha).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:6})+' ha':'Pendiente de validación')+areaRow('Municipios del instrumento',available&&legal.municipalities?legal.municipalities:'Pendiente de captura y validación')+areaRow('Publicación / instrumento',legal.instrument||'No disponible')+areaRow('Fecha de referencia',officialDate(legal.date)||'No disponible')+areaRow('Vigencia registrada',legal.validity||'No disponible')+'<p class="scope-note">'+(available?'Superficie y municipios del instrumento según la fuente indicada. Pueden abarcar otras entidades; no se limitan al cálculo cartográfico de Jalisco.':'Sin datos del instrumento capturados; no se sustituyen por cálculos de la capa.')+'</p>';
- if(!available&&legal.surface_ha!=null){const reference=document.createElement('p');reference.className='scope-note';reference.textContent='Superficie de referencia del repositorio, sin validar: '+Number(legal.surface_ha).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:6})+' ha.';target.append(reference)}
+async function loadAreaDetails(id,body,documents){
+ const seq=++detailSequence;
+ try{
+  const [d,docs]=await Promise.all([requestJSON('/api/areas/'+encodeURIComponent(id)+'?'+versionQuery),documents]);
+  if(seq!==detailSequence||!body.isConnected||selectedProperties?.area_id!==id)return;
+  const legal=d.decree||{},source=docs.documents.find(x=>x.id===legal.source_document_id);
+  const target=body.querySelector('.official-summary');
+  const area=legal.instrument_available && legal.surface_ha!=null
+    ? Number(legal.surface_ha).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:6})+' ha'
+    : 'Pendiente de validación';
+  target.innerHTML='<h3>Información del instrumento oficial</h3>'+
+    areaRow('Denominación oficial',legal.official_name||d.area.name)+
+    areaRow('Categoría',legal.category||'No disponible')+
+    areaRow('Nivel administrativo',legal.administrative_level||'No disponible')+
+    areaRow('Superficie del instrumento',area)+
+    areaRow('Municipios del instrumento',legal.instrument_available&&legal.municipalities||'Pendiente de validación')+
+    areaRow('Publicación / instrumento',legal.instrument||'No disponible')+
+    areaRow('Fecha de referencia',officialDate(legal.date)||'No disponible')+
+    areaRow('Vigencia registrada',legal.validity||'No disponible');
  if(legal.instrument_correction_source){const correction=document.createElement('a');correction.className='source-link';correction.textContent='Consultar la referencia oficial del instrumento';correction.href=safeDocumentURL(legal.instrument_correction_source)||'#';correction.target='_blank';correction.rel='noopener noreferrer';target.append(correction)}
- if(repository){const provenance=document.createElement('p');provenance.className='scope-note';provenance.textContent='Procedencia: '+legal.repository_source.title+' · '+legal.repository_source.sheet+' · fila '+legal.repository_source.row+'.';target.append(provenance)}
- if(source){const b=document.createElement('button');b.className='btn primary';b.textContent='Visualizar documento fuente · '+source.title;b.onclick=()=>openDocument(source);target.append(b)}else if(verified){const note=document.createElement('p');note.className='scope-note';note.textContent='El documento fuente no está disponible en esta vista de consulta.';target.append(note)}
+ if(source){const b=document.createElement('button');b.className='btn primary';b.textContent='Consultar '+documentLabel(source.kind,source.title).toLocaleLowerCase('es-MX');b.onclick=()=>openDocument(source);target.append(b)}
  if(!source){for(const doc of (docs.documents||[]).filter(x=>['decreto','programa_manejo','plan_manejo'].includes(x.kind))){const b=document.createElement('button');b.className='btn';b.textContent='Visualizar '+documentLabel(doc.kind,doc.title)+' · '+doc.title;b.onclick=()=>openDocument(doc);target.append(b)}}
- const primaryDocs=(docs.documents||[]).filter(x=>['decreto','programa_manejo','plan_manejo','etj'].includes(x.kind));if(legal.minimum_document_status==='support_only'||(!primaryDocs.length&&legal.minimum_document_status!=='instrument_available')){const notice=document.createElement('p');notice.className='minimum-document-notice scope-note';notice.textContent=legal.minimum_document_note||'Instrumento mínimo pendiente de incorporación: decreto, certificado o instrumento jurídico que corresponda a esta modalidad. Los documentos complementarios no lo sustituyen.';target.append(notice)}
- const base='/api/areas/'+encodeURIComponent(id)+'/geometry.',view=mapView;body.querySelector('.area-gis').innerHTML='<h3>Archivos SIG del Atlas</h3>'+areaRow('GeoJSON y KML','Jalisco · WGS84 (EPSG:4326)')+(isolatedAreaId===id?areaRow('GeoPackage','Coordenadas originales de la capa'):'')+'<div class="area-downloads"><a href="'+base+'geojson?view='+view+'">Descargar GeoJSON</a><a href="'+base+'kml?view='+view+'">Descargar KML</a></div>';
- if(d.original_sig?.length)body.querySelector('.area-gis').insertAdjacentHTML('beforeend','<details><summary>Archivos SIG originales · acceso institucional</summary>'+d.original_sig.map(f=>'<p><a target="_blank" rel="noopener noreferrer" href="'+escapeHTML(safeDocumentURL(f.url)||'#')+'">'+escapeHTML(f.title)+'</a></p>').join('')+'</details>');
+ if(legal.minimum_document_status==='support_only'){
+   const note=document.createElement('p');
+   note.className='minimum-document-notice scope-note';
+   note.textContent='El documento complementario disponible no sustituye al instrumento jurídico de conservación.';
+   target.append(note);
+ }
+ const base='/api/areas/'+encodeURIComponent(id)+'/geometry.',view=mapView;body.querySelector('.area-gis').innerHTML='<h3>Archivos SIG del Atlas</h3>'+areaRow('GeoJSON y KML','Jalisco · WGS84 (EPSG:4326)')+(isolatedAreaId===id?areaRow('GeoPackage','Sistema de coordenadas de origen'):'')+'<div class="area-downloads"><a href="'+base+'geojson?view='+view+'">Descargar GeoJSON</a><a href="'+base+'kml?view='+view+'">Descargar KML</a></div>';
  }catch(e){if(seq===detailSequence&&body.isConnected&&selectedProperties?.area_id===id)body.querySelector('.official-summary').textContent='No fue posible consultar los datos del instrumento.';}}
 async function loadAreaDocuments(id,target,documents){if(!id)return;try{const response=await (documents||requestJSON(documentEndpoint+'?area_id='+encodeURIComponent(id)));if(!target.isConnected)return;renderDocuments(response.documents||[],target,true);}catch(error){target.textContent='No fue posible consultar los documentos. '+error.message;}}
 function documentStateLabel(state){return {published:'Instrumento publicado · vigencia por revisar',draft:'Borrador',validation:'En validación',unknown:'Estado por verificar'}[state]||'Estado por verificar'}
 function documentLabel(kind,title=''){if(/^Certificado\b/i.test(title))return 'Certificado';if(/^Ficha oficial Ramsar/i.test(title))return 'Ficha Ramsar';return {programa_manejo:'Programa de manejo',pm:'Programa de manejo',etj:'Estudio técnico justificativo',decreto:'Decreto / declaratoria',complementario:'Instrumento complementario',plan_manejo:'Plan de manejo',reglamento:'Reglamento del visitante',otro:'Instrumento complementario'}[kind]||kind||'Documento'}
 function safeDocumentURL(raw){try{const u=new URL(raw,location.origin);return ['https:','http:'].includes(u.protocol)?u.href:null}catch(_){return null}}
 function openDocument(doc){const source=safeDocumentURL(doc.file_url||doc.source_url),preview=safeDocumentURL(doc.preview_url||doc.file_url||doc.source_url);if(!preview)return;document.getElementById('document-viewer-title').textContent=doc.title;document.getElementById('document-viewer-source').textContent=[doc.area_name,documentLabel(doc.kind,doc.title),documentStateLabel(doc.document_state)].filter(Boolean).join(' · ');document.getElementById('document-frame').src=preview;document.getElementById('document-external').href=source||preview;document.getElementById('document-viewer').showModal()}
-function renderDocuments(docs,target,compact=false){if(!docs.length){target.innerHTML='<p class="pending">No hay PDFs públicos verificados vinculados a esta consulta. El repositorio institucional puede revisarse al iniciar sesión en Administración.</p>';return}target.innerHTML=docs.map((doc,i)=>`<article class="document-card"><small>${escapeHTML(documentLabel(doc.kind,doc.title))}${doc.status==='draft'?' · ACCESO ADMINISTRATIVO':''}</small><h3>${escapeHTML(doc.title)}</h3>${compact?'':`<p>${escapeHTML(doc.area_name||'')}</p>`}<p>${escapeHTML(documentStateLabel(doc.document_state))}</p><button type="button" data-document="${i}">Consultar PDF</button></article>`).join('');target.querySelectorAll('[data-document]').forEach(b=>b.onclick=()=>openDocument(docs[Number(b.dataset.document)]));}
+function renderDocuments(docs,target,compact=false){if(!docs.length){target.innerHTML='<p class="pending">Por el momento no hay documentos públicos disponibles para esta consulta.</p>';return}target.innerHTML=docs.map((doc,i)=>`<article class="document-card"><small>${escapeHTML(documentLabel(doc.kind,doc.title))}</small><h3>${escapeHTML(doc.title)}</h3>${compact?'':`<p>${escapeHTML(doc.area_name||'')}</p>`}<p>${escapeHTML(documentStateLabel(doc.document_state))}</p><button type="button" data-document="${i}">Consultar PDF</button></article>`).join('');target.querySelectorAll('[data-document]').forEach(b=>b.onclick=()=>openDocument(docs[Number(b.dataset.document)]));}
 const library=document.getElementById('document-library');let docTimer;
 let searchSequence=0;
 async function searchDocuments(){const seq=++searchSequence;const q=document.getElementById('document-search').value,kind=document.getElementById('document-kind').value,target=document.getElementById('library-results');target.innerHTML='<p class="scope-note">Consultando biblioteca…</p>';try{const response=await requestJSON(documentEndpoint+'?q='+encodeURIComponent(q));if(seq!==searchSequence)return;const docs=(response.documents||[]).filter(d=>!kind||d.kind===kind||(kind==='programa_manejo'&&/programa/i.test(d.title))||(kind==='plan_manejo'&&/plan de manejo/i.test(d.title))||(kind==='decreto'&&/decreto|certifica|constancia/i.test(d.title)));renderDocuments(docs,target)}catch(error){if(seq===searchSequence)target.textContent=error.message}}
@@ -2284,7 +2302,7 @@ function mountAnalysisDocuments(){
  for(const [id,p] of areas){const details=document.createElement('details');details.className='analysis-area-documents';details.open=areas.size===1;const summary=document.createElement('summary');summary.textContent=p.NOM_ANP;details.append(summary);const actions=document.createElement('div');actions.className='analysis-area-actions';const sheet=document.createElement('button');sheet.type='button';sheet.textContent='Ver ficha del ANP';sheet.onclick=()=>{closeUploadModal();openPopup(p);};const pdf=document.createElement('a');pdf.href='/api/areas/'+encodeURIComponent(id)+'/sheet.pdf';pdf.textContent='Descargar ficha PDF';pdf.setAttribute('download','');actions.append(sheet,pdf);details.append(actions);const results=document.createElement('div');results.className='analysis-document-results document-results';results.textContent='Consultando documentos vinculados…';details.append(results);section.append(details);loadAreaDocuments(id,results);}
  const actions=umBody.querySelector('.upload-actions');if(actions)actions.after(section);else umBody.append(section);
 }
-window.AtlasApp={getState:()=>({count:filtered().length,stats:STATS,source:sourceName,context:activeContext,mapView,isolatedArea:isolatedAreaId,mapZoom:map.getZoom(),baseMap:curBase,selectedArea:selectedProperties?.area_id||null,displayedCount:layer?.getLayers().length||0}),selectFeature:fid=>{const f=F.find(f=>f.properties.fid==fid);if(f)openPopup(f.properties)},getAreas:()=>CATALOG.areas};
+window.AtlasApp={getState:()=>({count:filtered().length,stats:STATS,context:activeContext,mapView,isolatedArea:isolatedAreaId,mapZoom:map.getZoom(),baseMap:curBase,selectedArea:selectedProperties?.area_id||null,displayedCount:layer?.getLayers().length||0}),selectFeature:fid=>{const f=F.find(f=>f.properties.fid==fid);if(f)openPopup(f.properties)},getAreas:()=>CATALOG.areas};
 apply();document.getElementById('atlas-loading').hidden=true;
 const fromSharedLink = restoreLink();
 setTimeout(()=>{refreshMapSize();if(!fromSharedLink&&!selectedProperties&&!isolatedAreaId&&!state.q)map.fitBounds(munLayer.getBounds(),{padding:[32,32]})},100);
